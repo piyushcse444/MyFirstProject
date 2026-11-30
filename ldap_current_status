@@ -1,0 +1,1 @@
+javax.naming.CommunicationException: AD.SBI:3269 [Root exception is javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target]
