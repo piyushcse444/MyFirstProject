@@ -1,0 +1,8 @@
+package com.sbi.ldap;
+
+public class LdapUnavailableException extends Exception {
+
+    public LdapUnavailableException(String message, Throwable cause) {
+        super(message, cause);
+    }
+}
