@@ -1,0 +1,23 @@
+Dear Team,
+
+As per the UAT sign-off received in the trail mail, we would like to inform you that the Supply Chain Finance (SCF) application has been successfully deployed in the Production environment for Dubai Foreign Office (Dubai FO).
+
+As requested in the trail mail, the required Maker and Checker users have also been created for Production access.
+
+The SCF application is integrated with LDAP/Active Directory (AD). Therefore, users can access the application using their respective existing ADID credentials.
+
+Please find the Production URL and user details below:
+
+Production URL:
+https://globalscflink.statebank/
+
+Sr. No. User ID / ADID Role 
+1 U011054 Maker 
+2 U011038 Maker & Checker 
+3 6268285 Maker & Checker 
+4 5335361 Checker 
+
+
+Request you to please access the application and confirm successful login and Production connectivity.
+
+In case of any issue while accessing the application, please share the error details/screenshot with us for further assistance.
