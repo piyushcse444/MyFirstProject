@@ -1,0 +1,131 @@
+package com.sbi.ldap;
+
+import org.springframework.stereotype.Service;
+
+import java.io.InputStream;
+import java.net.InetAddress;
+import java.net.Socket;
+import java.security.KeyStore;
+
+import javax.net.SocketFactory;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLSocketFactory;
+import javax.net.ssl.TrustManagerFactory;
+
+
+public class LdapSslSocketFactory extends SSLSocketFactory {
+
+    private static SSLContext sslContext;
+
+    public static void initialize(LdapProperties props)
+            throws Exception {
+
+        String path = props.getTruststorePath();
+
+        if (path == null || path.trim().isEmpty()) {
+            sslContext = null;
+            return;
+        }
+
+        KeyStore keyStore =
+                KeyStore.getInstance(props.getTruststoreType());
+
+        try (InputStream input = openTruststore(path)) {
+
+            char[] password =
+                    props.getTruststorePassword() == null
+                            ? null
+                            : props.getTruststorePassword().toCharArray();
+
+            keyStore.load(input, password);
+        }
+
+        TrustManagerFactory tmf =
+                TrustManagerFactory.getInstance(
+                        TrustManagerFactory.getDefaultAlgorithm());
+
+        tmf.init(keyStore);
+
+        SSLContext context = SSLContext.getInstance("TLS");
+
+        context.init(null, tmf.getTrustManagers(), null);
+
+        sslContext = context;
+    }
+
+    private static InputStream openTruststore(String path)
+            throws Exception {
+
+        if (path.startsWith("classpath:")) {
+            String resource = path.substring("classpath:".length());
+
+            InputStream input = LdapSslSocketFactory.class
+                    .getClassLoader().getResourceAsStream(resource);
+
+            if (input == null) {
+                throw new IllegalArgumentException(
+                        "Truststore not found: " + resource);
+            }
+
+            return input;
+        }
+
+        return new java.io.FileInputStream(path);
+    }
+
+    public static SocketFactory getDefault() {
+        try {
+            if (sslContext != null) {
+                return sslContext.getSocketFactory();
+            }
+
+            return SSLSocketFactory.getDefault();
+
+        } catch (Exception e) {
+            throw new IllegalStateException(
+                    "Unable to initialize LDAP SSL socket factory", e);
+        }
+    }
+
+    private SSLSocketFactory getFactory() {
+        return (SSLSocketFactory) getDefault();
+    }
+
+    public String[] getDefaultCipherSuites() {
+        return getFactory().getDefaultCipherSuites();
+    }
+
+    public String[] getSupportedCipherSuites() {
+        return getFactory().getSupportedCipherSuites();
+    }
+
+    public Socket createSocket(Socket socket, String host,
+                               int port, boolean autoClose)
+            throws java.io.IOException {
+        return getFactory().createSocket(socket, host, port, autoClose);
+    }
+
+    public Socket createSocket(String host, int port)
+            throws java.io.IOException {
+        return getFactory().createSocket(host, port);
+    }
+
+    public Socket createSocket(String host, int port,
+                               InetAddress localHost, int localPort)
+            throws java.io.IOException {
+        return getFactory().createSocket(
+                host, port, localHost, localPort);
+    }
+
+    public Socket createSocket(InetAddress host, int port)
+            throws java.io.IOException {
+        return getFactory().createSocket(host, port);
+    }
+
+    public Socket createSocket(InetAddress address, int port,
+                               InetAddress localAddress, int localPort)
+            throws java.io.IOException {
+        return getFactory().createSocket(
+                address, port, localAddress, localPort);
+    }
+}
