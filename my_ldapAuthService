@@ -1,0 +1,274 @@
+package com.sbi.ldap;
+
+
+import java.util.Hashtable;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.naming.AuthenticationException;
+import javax.naming.CommunicationException;
+import javax.naming.Context;
+import javax.naming.NamingEnumeration;
+import javax.naming.NamingException;
+import javax.naming.ServiceUnavailableException;
+import javax.naming.TimeLimitExceededException;
+import javax.naming.directory.Attributes;
+import javax.naming.directory.DirContext;
+import javax.naming.directory.InitialDirContext;
+import javax.naming.directory.SearchControls;
+import javax.naming.directory.SearchResult;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+
+public class LdapAuthService {
+
+    private static final Logger LOG =
+            LoggerFactory.getLogger(LdapAuthService.class);
+    @Autowired
+    private LdapProperties ldapProperties;
+
+    public LdapAuthService(LdapProperties ldapProperties) {
+        this.ldapProperties = ldapProperties;
+    }
+
+    public enum AuthResult {
+        AUTHENTICATED,
+        INVALID_CREDENTIALS,
+        UNAVAILABLE
+    }
+
+    public AuthResult authenticate(String username, String password)
+            throws LdapUnavailableException {
+
+        if (username == null || username.trim().isEmpty()
+                || password == null || password.isEmpty()) {
+            return AuthResult.INVALID_CREDENTIALS;
+        }
+
+        String userDn;
+
+        try {
+            userDn = findUserDn(username);
+
+        } catch (NamingException e) {
+
+            if (isConnectionFailure(e)) {
+                throw new LdapUnavailableException(
+                        "LDAP search server unavailable", e);
+            }
+
+            // Service-account authentication or LDAP configuration
+            // errors must not be treated as a user password failure.
+            throw new IllegalStateException(
+                    "LDAP user search failed", e);
+        }
+
+        if (userDn == null) {
+            return AuthResult.INVALID_CREDENTIALS;
+        }
+
+        try {
+            bindAsUser(userDn, password);
+            return AuthResult.AUTHENTICATED;
+
+        } catch (AuthenticationException e) {
+            // LDAP rejected the supplied user credentials.
+            return AuthResult.INVALID_CREDENTIALS;
+
+        } catch (NamingException e) {
+
+            if (isConnectionFailure(e)) {
+                throw new LdapUnavailableException(
+                        "LDAP bind server unavailable", e);
+            }
+
+            throw new IllegalStateException(
+                    "LDAP user bind failed", e);
+        }
+    }
+
+    private String findUserDn(String username) throws NamingException {
+
+        Hashtable<String, String> env = new Hashtable<String, String>();
+
+        env.put(Context.INITIAL_CONTEXT_FACTORY,
+                "com.sun.jndi.ldap.LdapCtxFactory");
+
+        env.put(Context.PROVIDER_URL,
+                ldapProperties.getSearchUrl());
+
+        env.put(Context.SECURITY_AUTHENTICATION, "simple");
+
+        env.put(Context.SECURITY_PRINCIPAL,
+                ldapProperties.getServiceAccountDn());
+
+        env.put(Context.SECURITY_CREDENTIALS,
+                ldapProperties.getServiceAccountPassword());
+
+        env.put("com.sun.jndi.ldap.connect.timeout",
+                String.valueOf(ldapProperties.getConnectTimeout()));
+
+        env.put("com.sun.jndi.ldap.read.timeout",
+                String.valueOf(ldapProperties.getReadTimeout()));
+
+        if (isLdaps(ldapProperties.getSearchUrl())) {
+            env.put("java.naming.ldap.factory.socket",
+                    LdapSslSocketFactory.class.getName());
+        }
+
+        DirContext context = null;
+        NamingEnumeration<SearchResult> results = null;
+
+        try {
+            context = new InitialDirContext(env);
+
+            String filter = ldapProperties.getUserSearchFilter()
+                    .replace("{0}", escapeFilterValue(username));
+
+            SearchControls controls = new SearchControls();
+            controls.setSearchScope(SearchControls.SUBTREE_SCOPE);
+            controls.setCountLimit(2);
+
+            results = context.search(
+                    ldapProperties.getBaseDn(),
+                    filter,
+                    controls);
+
+            List<String> userDns = new ArrayList<String>();
+
+            while (results.hasMore()) {
+                SearchResult result = results.next();
+
+                userDns.add(result.getNameInNamespace());
+            }
+
+            if (userDns.size() > 1) {
+                throw new NamingException(
+                        "Multiple LDAP entries found for username");
+            }
+
+            if (userDns.isEmpty()) {
+                LOG.warn("LDAP user not found: {}", username);
+                return null;
+            }
+
+            LOG.info("LDAP user DN found for username: {}", username);
+
+            return userDns.get(0);
+
+        } finally {
+            if (results != null) {
+                try {
+                    results.close();
+                } catch (NamingException e) {
+                    LOG.warn("Unable to close LDAP search results");
+                }
+            }
+
+            if (context != null) {
+                try {
+                    context.close();
+                } catch (NamingException e) {
+                    LOG.warn("Unable to close LDAP search context");
+                }
+            }
+        }
+    }
+
+    private void bindAsUser(String userDn, String password)
+            throws NamingException {
+
+        Hashtable<String, String> env = new Hashtable<String, String>();
+
+        env.put(Context.INITIAL_CONTEXT_FACTORY,
+                "com.sun.jndi.ldap.LdapCtxFactory");
+
+        env.put(Context.PROVIDER_URL,
+                ldapProperties.getBindUrl());
+
+        env.put(Context.SECURITY_AUTHENTICATION, "simple");
+        env.put(Context.SECURITY_PRINCIPAL, userDn);
+        env.put(Context.SECURITY_CREDENTIALS, password);
+
+        env.put("com.sun.jndi.ldap.connect.timeout",
+                String.valueOf(ldapProperties.getConnectTimeout()));
+
+        env.put("com.sun.jndi.ldap.read.timeout",
+                String.valueOf(ldapProperties.getReadTimeout()));
+
+        if (isLdaps(ldapProperties.getBindUrl())) {
+            env.put("java.naming.ldap.factory.socket",
+                    LdapSslSocketFactory.class.getName());
+        }
+
+        DirContext context = null;
+
+        try {
+            context = new InitialDirContext(env);
+
+        } finally {
+            if (context != null) {
+                context.close();
+            }
+        }
+    }
+
+    private boolean isConnectionFailure(Throwable exception) {
+
+        Throwable current = exception;
+
+        while (current != null) {
+
+            if (current instanceof CommunicationException
+                    || current instanceof ServiceUnavailableException
+                    || current instanceof TimeLimitExceededException) {
+                return true;
+            }
+
+            current = current.getCause();
+        }
+
+        return false;
+    }
+
+    private boolean isLdaps(String url) {
+        return url != null
+                && url.toLowerCase().startsWith("ldaps://");
+    }
+
+    private String escapeFilterValue(String value) {
+
+        StringBuilder result = new StringBuilder();
+
+        for (int i = 0; i < value.length(); i++) {
+
+            char ch = value.charAt(i);
+
+            switch (ch) {
+                case '\\':
+                    result.append("\\5c");
+                    break;
+                case '*':
+                    result.append("\\2a");
+                    break;
+                case '(':
+                    result.append("\\28");
+                    break;
+                case ')':
+                    result.append("\\29");
+                    break;
+                case '\0':
+                    result.append("\\00");
+                    break;
+                default:
+                    result.append(ch);
+            }
+        }
+
+        return result.toString();
+    }
+}
