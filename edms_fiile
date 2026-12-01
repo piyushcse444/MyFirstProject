@@ -1,0 +1,536 @@
+package com.sbi.edms.integration;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.security.GeneralSecurityException;
+import java.security.NoSuchAlgorithmException;
+import java.security.PrivateKey;
+import java.security.cert.Certificate;
+
+import org.apache.commons.lang3.RandomStringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestTemplate;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sbi.edms.integration.encUtils.CipherUtil;
+import com.sbi.edms.integration.encUtils.EdmsEncryptionUtils;
+import com.sbi.edms.integration.model.EdmsAuthResponse;
+import com.sbi.edms.integration.model.EdmsResponseDTO;
+import com.sbi.listener.ApplicationContextProvider;
+
+/**
+ * @author Suresh Dasara...17-Mar2025
+ * Migrated to Spring 5
+ */
+@Component
+public class EdmsIntegration {
+
+	private static final Logger logger = LoggerFactory.getLogger(EdmsIntegration.class);
+
+	@Value("${edms.applicationId}")
+	private String edmsApplicationId;
+	
+	@Value("${edms.branchCode}")
+	private String branchCode;
+	
+	@Value("${edms.publicKey.AliasName}")
+	private String edmsPublicKeyAliasName;
+	
+	@Value("${edms.download.url}")
+	private String edmsDownloadUrl;
+	
+	@Value("${edms.aes.algo}")
+	private String edmsAesAlgoPadding;
+	
+	@Value("${edms.key.rsa.algo}")
+	private String edmsKeyRsaAlgoPadding;
+	
+	@Value("${edms.jksFileName}")
+	private String jksFileName;
+	
+	@Value("${edms.itfoPrivatekey.fileName}")
+	private String itfoPrivatekeyFileName;
+
+	private final ApplicationContextProvider applicationContextProvider;
+	
+	@Autowired
+	private final RestTemplate restTemplate;
+	
+	@Autowired
+	private final ObjectMapper objectMapper;
+
+	// Constructor injection (recommended in Spring 5)
+	public EdmsIntegration(ApplicationContextProvider applicationContextProvider,
+	                       RestTemplate restTemplate,
+	                       ObjectMapper objectMapper) {
+		this.applicationContextProvider = applicationContextProvider;
+		this.restTemplate = restTemplate;
+		this.objectMapper = objectMapper;
+	}
+	
+	public EdmsResponseDTO downloadDocument(String uniqueIdentifier, String documentID, 
+	                                        String encryptedRlmsToken) throws Exception {
+		
+		EdmsResponseDTO edmsDownloadResponse = null;
+		
+		String jksFilePath = getApplicationContext()
+				.getResource("WEB-INF/edmsIntegration/" + jksFileName)
+				.getFile()
+				.getPath();
+		Certificate certificate = CipherUtil.getCertificate(edmsPublicKeyAliasName, jksFilePath);
+
+		EdmsAuthResponse edmsAuthResponse = authenticateSourceWithEDMS(
+				edmsDownloadUrl, edmsPublicKeyAliasName, edmsAesAlgoPadding, 
+				edmsKeyRsaAlgoPadding, encryptedRlmsToken, certificate);
+		
+		if (edmsAuthResponse.isRequestAuthenticated()) {
+			edmsDownloadResponse = downloadReportFromEDMS(
+					edmsDownloadUrl, edmsAuthResponse, edmsPublicKeyAliasName, 
+					edmsAesAlgoPadding, edmsKeyRsaAlgoPadding, encryptedRlmsToken, 
+					certificate, uniqueIdentifier, documentID);
+		}
+		
+		return edmsDownloadResponse;
+	}
+	
+	private String prepareDownloadRequest(String uniqueIdentifier, String documentID) {
+		String request = String.format(
+				"{\"applicationID\":\"%s\",\"branchCode\":\"%s\",\"uniqueIdentifier\":\"%s\"," +
+				"\"documentID\":\"%s\",\"approvalFlag\":\"Y\",\"latestVersionFlag\":\"Y\"," +
+				"\"searchIdentifier\":\"documentID\"}",
+				edmsApplicationId, branchCode, uniqueIdentifier, documentID);
+		
+		logger.info("Download Request: {}", request);
+		return request;
+	}
+	
+	private EdmsAuthResponse authenticateSourceWithEDMS(String requestUrl, String edmsAlias, 
+	                                                     String aesAlgo, String rsaAlgo, 
+	                                                     String bearerToken, Certificate certificate) 
+			throws Exception {
+		
+		EdmsAuthResponse edmsAuthResponse = new EdmsAuthResponse();
+		
+		String uniqueSourceServerID = RandomStringUtils.randomAlphanumeric(16);
+		String authRequest = String.format(
+				"{\"applicationID\":\"%s\",\"uniqueSourceServerID\":\"%s\"}",
+				edmsApplicationId, uniqueSourceServerID);
+		
+		String encryptedUniqueSourceServerID = EdmsEncryptionUtils.edmsEncrypt(
+				edmsAlias, authRequest, aesAlgo, rsaAlgo, 
+				EdmsEncryptionUtils.generateAESkey(256), certificate);
+		
+		logger.info("EDMS Authentication request: {}", authRequest);
+		
+		String response = doEdmsCallAndReturnResponse(requestUrl, bearerToken, 
+				encryptedUniqueSourceServerID, "");
+		String[] list = response.split(",");
+		String encReceiverAccessToken = EdmsEncryptionUtils.decReceiverAccessToken(
+				list[0], rsaAlgo, getItfoPrivateKey());
+
+		String senderTokenHash;
+		try {
+			senderTokenHash = EdmsEncryptionUtils.generateSenderTokenHash(encReceiverAccessToken);
+		} catch (NoSuchAlgorithmException | UnsupportedEncodingException e) {
+			throw new Exception("Error generating sender token hash", e);
+		}
+		
+		edmsAuthResponse.setSenderTokenHash(senderTokenHash);
+		edmsAuthResponse.setUniqueSourceServerID(uniqueSourceServerID);
+		edmsAuthResponse.setRequestAuthenticated(
+				EdmsEncryptionUtils.verifyReceiverTokenHash(
+						edmsAlias, list[1], senderTokenHash, certificate));
+		
+		logger.info("EDMS Authentication response: {}", edmsAuthResponse);
+		
+		return edmsAuthResponse;
+	}
+	
+	private EdmsResponseDTO downloadReportFromEDMS(String requestUrl, EdmsAuthResponse edmsAuthResponse,
+	                                               String edmsAlias, String aesAlgo, String rsaAlgo, 
+	                                               String bearerToken, Certificate certificate,
+	                                               String uniqueIdentifier, String documentID) 
+			throws Exception {
+		
+		PrivateKey privateKey = getItfoPrivateKey();
+		
+		String signedSenderTokenHash = EdmsEncryptionUtils.signSenderTokenHash(
+				privateKey, edmsAuthResponse.getSenderTokenHash());
+		signedSenderTokenHash = signedSenderTokenHash.trim().replaceAll("\\r|\\n", "") 
+				+ "," + edmsAuthResponse.getUniqueSourceServerID();
+		
+		String encryptedUploadRequest = EdmsEncryptionUtils.edmsEncrypt(
+				edmsAlias, prepareDownloadRequest(uniqueIdentifier, documentID), 
+				aesAlgo, rsaAlgo, EdmsEncryptionUtils.generateAESkey(256), certificate);
+		
+		String encryptedResponse = doEdmsCallAndReturnResponse(
+				requestUrl, bearerToken, encryptedUploadRequest, signedSenderTokenHash);
+		String decryptedResponse = EdmsEncryptionUtils.edmsDecrypt(
+				encryptedResponse, privateKey, rsaAlgo, aesAlgo);
+		
+		logger.info("downloadReportFromEDMS - Decrypted Response: {}", decryptedResponse);
+		
+		return transformDownloadResponseToObject(decryptedResponse);
+	}
+	
+	private EdmsResponseDTO transformDownloadResponseToObject(String response) throws IOException {
+		return objectMapper.readValue(response, EdmsResponseDTO.class);
+	}
+	
+	private String doEdmsCallAndReturnResponse(String requestUrl, String bearerToken, 
+	                                           String body, String signedSenderTokenHash) {
+		
+		HttpHeaders httpHeaders = new HttpHeaders();
+		httpHeaders.setContentType(MediaType.APPLICATION_JSON);
+		httpHeaders.add("signedSenderTokenHash", signedSenderTokenHash);
+		
+		logger.info("doEdmsCallAndReturnResponse - URL: {}", requestUrl);
+		
+		HttpEntity<String> httpEntity;
+		if (body != null && !body.isEmpty()) {
+			httpEntity = new HttpEntity<>(body, httpHeaders);
+		} else {
+			httpEntity = new HttpEntity<>(httpHeaders);
+		}
+		
+		String response = null;
+		try {
+			response = restTemplate.postForObject(requestUrl, httpEntity, String.class);
+		} catch (Exception e) {
+			logger.error("Error calling EDMS service: {}", e.getMessage(), e);
+		}
+		return response;
+	}
+	
+	private PrivateKey getItfoPrivateKey() throws IOException {
+		PrivateKey privateKey = null;
+		String privatekeyFileName = getApplicationContext()
+				.getResource("WEB-INF/edmsIntegration/" + itfoPrivatekeyFileName)
+				.getFile()
+				.getPath();
+		try {
+			privateKey = CipherUtil.getItfoPrivateKey(privatekeyFileName);
+		} catch (IOException | GeneralSecurityException e) {
+			logger.error("Error reading the private key: {}", e.getMessage(), e);
+		}
+		return privateKey;
+	}
+
+	private ApplicationContext getApplicationContext() {
+		return applicationContextProvider.getApplicationContext();
+	}
+}
+
+///**
+// * 
+// */
+//package com.sbi.edms.integration;
+//
+//import java.io.IOException;
+//import java.io.UnsupportedEncodingException;
+//import java.security.GeneralSecurityException;
+//import java.security.NoSuchAlgorithmException;
+//import java.security.PrivateKey;
+//import java.security.cert.Certificate;
+//
+//import org.apache.commons.lang.RandomStringUtils;
+//import org.apache.logging.log4j.LogManager;
+//import org.apache.logging.log4j.Logger;
+//import org.springframework.context.ApplicationContext;
+//import org.springframework.http.HttpEntity;
+//import org.springframework.http.HttpHeaders;
+//import org.springframework.web.client.RestTemplate;
+//
+//import com.fasterxml.jackson.databind.ObjectMapper;
+//import com.sbi.edms.integration.encUtils.CipherUtil;
+//import com.sbi.edms.integration.encUtils.EdmsEncryptionUtils;
+//import com.sbi.edms.integration.model.EdmsAuthResponse;
+//import com.sbi.edms.integration.model.EdmsResponseDTO;
+//import com.sbi.listener.ApplicationContextProvider;
+//
+///**
+// * @author Suresh Dasara...17-Mar2025
+// *
+// */
+//
+//public class EdmsIntegration {
+//
+//	private String edmsApplicationId;
+//	private String branchCode;
+//	private String edmsPublicKeyAliasName;
+//	private String edmsDownloadUrl;
+//	private String edmsAesAlgoPadding;
+//	private String edmsKeyRsaAlgoPadding;
+//	private String jksFileName;
+//	private String itfoPrivatekeyFileName;
+//	private ApplicationContextProvider applicationContextProvder;
+//
+//	static final Logger logger = LogManager.getLogger(EdmsIntegration.class);
+//	
+//	public EdmsResponseDTO downloadDocument(String uniqueIdentifier, String  documentID, String encryptedRlmsToken) throws Exception{
+//		
+//		EdmsResponseDTO edmsDownloadResponse = null;
+//		
+//		String jksFilePath = getApplicationContext().getResource("WEB-INF/edmsIntegration/"+jksFileName).getFile().getPath();
+//		Certificate certificate = CipherUtil.getCertificate(edmsPublicKeyAliasName, jksFilePath);
+//
+//		EdmsAuthResponse edmsAuthResponse = authenticateSourceWithEDMS(edmsDownloadUrl, edmsPublicKeyAliasName, edmsAesAlgoPadding, edmsKeyRsaAlgoPadding, encryptedRlmsToken, certificate);
+//		if(edmsAuthResponse.isRequestAuthenticated())
+//			edmsDownloadResponse = downloadReportFromEDMS(edmsDownloadUrl,edmsAuthResponse,edmsPublicKeyAliasName, edmsAesAlgoPadding, edmsKeyRsaAlgoPadding, encryptedRlmsToken, certificate, uniqueIdentifier, documentID );
+//		
+//		return edmsDownloadResponse;
+//	}
+//	
+//	
+//	
+//	private String prepareDownloadRequest(String uniqueIdentifier, String  documentID) {
+//		
+//		
+//		String request = "{\"applicationID\":\""+edmsApplicationId+"\",\"branchCode\":\""+branchCode+"\",\"uniqueIdentifier\":\""+uniqueIdentifier+"\",\"documentID\":\""+documentID+"\",\"approvalFlag\":\"Y\",\"latestVersionFlag\":\"Y\",\"searchIdentifier\":\"documentID\"}";
+//		logger.info("Download Request  :::  "+ request);
+//		return request;
+//	}
+//	
+//	private EdmsAuthResponse authenticateSourceWithEDMS(String requestUrl,String edmsAlias, String aesAlgo, String rsaAlgo, String bearerToken,Certificate certificate) throws Exception {
+//		
+//		EdmsAuthResponse edmsAuthResponse = new EdmsAuthResponse();
+//		
+//		String uniqueSourceServerID = RandomStringUtils.randomAlphanumeric(16); ;
+//		String authRequest = "{\"applicationID\":\""+edmsApplicationId+"\",\"uniqueSourceServerID\":\""+uniqueSourceServerID +"\"}";
+//		String encryptedUniqueSourceServerID=EdmsEncryptionUtils.edmsEncrypt(edmsAlias, authRequest, aesAlgo, rsaAlgo, EdmsEncryptionUtils.generateAESkey(256),certificate);
+//		String senderTokenHash = null;
+//		String response = null;
+//		logger.info("EDMS Authentication request" + authRequest);
+//			response = doEdmsCallAndReturnResponse(requestUrl, bearerToken, encryptedUniqueSourceServerID,"");
+//	    String[] list = response.split(",");
+//		String encReceiverAccessToken = EdmsEncryptionUtils.decReceiverAccessToken(list[0],rsaAlgo, getItfoPrivateKey());
+//
+//		try {
+//			senderTokenHash = EdmsEncryptionUtils.generateSenderTokenHash(encReceiverAccessToken);
+//		} catch (NoSuchAlgorithmException | UnsupportedEncodingException e) {
+//			throw new Exception("Error generating sender token hash",e);
+//		}
+//		
+//		edmsAuthResponse.setSenderTokenHash(senderTokenHash);
+//		edmsAuthResponse.setUniqueSourceServerID(uniqueSourceServerID);
+//		edmsAuthResponse.setRequestAuthenticated(EdmsEncryptionUtils.verifyReceiverTokenHash(edmsAlias,list[1], senderTokenHash,certificate));
+//		
+//		logger.info("EDMS Authentication response" + edmsAuthResponse);
+//		
+//		return edmsAuthResponse;
+//	}
+//	
+//	private EdmsResponseDTO downloadReportFromEDMS(String requestUrl,EdmsAuthResponse edmsAuthResponse,String edmsAlias, String aesAlgo, String rsaAlgo, String bearerToken,Certificate certificate,String uniqueIdentifier, String documentID ) throws Exception  {
+//		
+//		PrivateKey privateKey = getItfoPrivateKey();
+//		
+//		String signedSenderTokenHash = EdmsEncryptionUtils.signSenderTokenHash(privateKey, edmsAuthResponse.getSenderTokenHash());
+//		signedSenderTokenHash = signedSenderTokenHash.trim().replaceAll("\\r|\\n", "") + "," + edmsAuthResponse.getUniqueSourceServerID();
+//    	String encryptedUploadRequest = null;
+//		encryptedUploadRequest = EdmsEncryptionUtils.edmsEncrypt(edmsAlias, prepareDownloadRequest(uniqueIdentifier, documentID), aesAlgo, rsaAlgo, EdmsEncryptionUtils.generateAESkey(256),certificate);
+//		String encryptedResponse = doEdmsCallAndReturnResponse(requestUrl, bearerToken, encryptedUploadRequest, signedSenderTokenHash);
+//		String decryptedResponse = EdmsEncryptionUtils.edmsDecrypt(encryptedResponse, privateKey,rsaAlgo, aesAlgo);
+//		logger.info("downloadReportFromEDMS  :::  Decrypted Response ::  "+decryptedResponse);
+//		EdmsResponseDTO edmsDownloadResponse = transformDownloadResponseToObject(decryptedResponse);
+//		
+//		return edmsDownloadResponse;
+//	}
+//	
+//	
+////	private EdmsGenericDownloadResponseDTO downloadReportFromEDMSAsGeneric(String requestUrl,EdmsAuthResponse edmsAuthResponse,String edmsAlias, String aesAlgo, String rsaAlgo, String bearerToken,Certificate certificate,String uniqueIdentifier, String documentID ) throws Exception {
+////		
+////		PrivateKey privateKey = getItfoPrivateKey();
+////		
+////		String signedSenderTokenHash = EdmsEncryptionUtils.signSenderTokenHash(privateKey, edmsAuthResponse.getSenderTokenHash());
+////		signedSenderTokenHash = signedSenderTokenHash + "," + edmsAuthResponse.getUniqueSourceServerID();
+////    	String encryptedUploadRequest = null;
+////		encryptedUploadRequest = EdmsEncryptionUtils.edmsEncrypt(edmsAlias, prepareDownloadRequest(uniqueIdentifier, documentID), aesAlgo, rsaAlgo, EdmsEncryptionUtils.generateAESkey(256),certificate);
+////		String encryptedResponse = doEdmsCallAndReturnResponse(requestUrl, bearerToken, encryptedUploadRequest, signedSenderTokenHash);
+////		String decryptedResponse = EdmsEncryptionUtils.edmsDecrypt(encryptedResponse, privateKey,rsaAlgo, aesAlgo);
+////		logger.info("downloadReportFromEDMS  :::  Decrypted Response ::  "+decryptedResponse);
+////		EdmsGenericDownloadResponseDTO edmsDownloadResponse = transformDownloadResponseToGenericObject(decryptedResponse);
+////		
+////		return edmsDownloadResponse;
+////	}
+//	
+//	private EdmsResponseDTO transformDownloadResponseToObject(String reponse) throws IOException {
+//		
+//		ObjectMapper objectMapper = new ObjectMapper();
+//		EdmsResponseDTO person = null;;
+//		person = objectMapper.readValue(reponse, EdmsResponseDTO.class);
+//		return person;
+//	}
+//	
+////	private EdmsGenericDownloadResponseDTO transformDownloadResponseToGenericObject(String reponse) throws JsonMappingException, JsonProcessingException {
+////		
+////		ObjectMapper objectMapper = new ObjectMapper();
+////		EdmsGenericDownloadResponseDTO person = null;;
+////			person = objectMapper.readValue(reponse, EdmsGenericDownloadResponseDTO.class);
+////		return person;
+////	}
+//	
+//	private String doEdmsCallAndReturnResponse(String requestUrl,String bearerToken, String body, String signedSenderTokenHash ) {
+//		
+//		
+//		RestTemplate restTemplate = new RestTemplate();
+//		HttpHeaders httpHeaders = new HttpHeaders();
+////		httpHeaders.set("RLMS_TOKEN", bearerToken);
+//		httpHeaders.set("Content-Type", "application/json");
+//		httpHeaders.add("signedSenderTokenHash", signedSenderTokenHash);
+//		logger.info("doEdmsCallAndReturnResponse :::  " + requestUrl);
+//		
+//		HttpEntity<String> httpEntity;
+//	    if(body!=null) 
+//	    	httpEntity = new HttpEntity<>(body, httpHeaders);
+//	    else 
+//	    	httpEntity = new HttpEntity<>(httpHeaders);
+//	    
+//	    String response = null;
+//		try {
+//			response = restTemplate.postForObject(requestUrl, httpEntity, String.class);
+//		} catch (Exception e) {
+//			// TODO Auto-generated catch block
+//			e.printStackTrace();
+//		}
+//		return response; 
+//		
+//		/*
+//        try {
+//            // URL of the server endpoint
+//            URL url = new URL(requestUrl);
+//            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+//            
+//            // Set the request method to POST
+//            connection.setRequestMethod("POST");
+//            connection.setRequestProperty("Content-Type", "application/json");
+//            connection.setRequestProperty("signedSenderTokenHash", signedSenderTokenHash);
+//            connection.setDoOutput(true);
+//            
+//            // JSON payload to send in the POST request
+//            String jsonInputString = "{\"name\": \"John\", \"age\": 30}";
+//            
+//            // Write the JSON payload to the output stream
+//            try (OutputStream os = connection.getOutputStream()) {
+//                byte[] input = body.getBytes("utf-8");
+//                os.write(input, 0, input.length);
+//            }
+//            
+//            // Get the response code
+//            int responseCode = connection.getResponseCode();
+//            System.out.println("Response Code: " + responseCode);
+//            
+//            // Read the response
+//            try (BufferedReader br = new BufferedReader(new InputStreamReader(connection.getInputStream(), "utf-8"))) {
+//                StringBuilder response = new StringBuilder();
+//                String responseLine;
+//                while ((responseLine = br.readLine()) != null) {
+//                    response.append(responseLine.trim());
+//                }
+//                System.out.println("Response: " + response.toString());
+//                
+//                return response.toString();
+//            }
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//        }
+//
+//		
+//		
+//		String response = null;
+//		
+//		
+//		return null;
+//		*/
+//	}
+//	
+//	private PrivateKey getItfoPrivateKey() throws IOException {
+//		
+//	    PrivateKey privateKey=null;
+//		String privatekeyFileName = getApplicationContext().getResource("WEB-INF/edmsIntegration/"+itfoPrivatekeyFileName).getFile().getPath();
+//		try {
+//			privateKey = CipherUtil.getItfoPrivateKey(privatekeyFileName);
+//		} catch (IOException | GeneralSecurityException e) {
+//			logger.info("Error reading the private key",e);
+//		} 
+//		return privateKey;
+//	}
+//	
+////	private String getFileName(String originalFileName) {
+////		
+////		String fileExtension = "";
+////		if(originalFileName != null && originalFileName.indexOf(".") > -1) {
+////			String[] words = originalFileName.split("\\.");
+////			if (words.length >= 2 ) 
+////				fileExtension =   words[1];
+////			else 
+////				fileExtension = words[0];
+////		}
+////		return "RLMSFO_SG_" + new SimpleDateFormat("YYYYMMddHHmmss").format(new Date())+"."+fileExtension;
+////	}
+//
+//	private ApplicationContext getApplicationContext() {		
+//		return applicationContextProvder.getApplicationContext();		
+//	}
+//
+//
+//
+//	public void setEdmsApplicationId(String edmsApplicationId) {
+//		this.edmsApplicationId = edmsApplicationId;
+//	}
+//
+//
+//
+//	public void setBranchCode(String branchCode) {
+//		this.branchCode = branchCode;
+//	}
+//
+//
+//
+//	public void setEdmsPublicKeyAliasName(String edmsPublicKeyAliasName) {
+//		this.edmsPublicKeyAliasName = edmsPublicKeyAliasName;
+//	}
+//
+//
+//
+//	public void setEdmsDownloadUrl(String edmsDownloadUrl) {
+//		this.edmsDownloadUrl = edmsDownloadUrl;
+//	}
+//
+//
+//
+//	public void setEdmsAesAlgoPadding(String edmsAesAlgoPadding) {
+//		this.edmsAesAlgoPadding = edmsAesAlgoPadding;
+//	}
+//
+//
+//
+//	public void setEdmsKeyRsaAlgoPadding(String edmsKeyRsaAlgoPadding) {
+//		this.edmsKeyRsaAlgoPadding = edmsKeyRsaAlgoPadding;
+//	}
+//
+//
+//
+//	public void setJksFileName(String jksFileName) {
+//		this.jksFileName = jksFileName;
+//	}
+//
+//
+//
+//	public void setItfoPrivatekeyFileName(String itfoPrivatekeyFileName) {
+//		this.itfoPrivatekeyFileName = itfoPrivatekeyFileName;
+//	}
+//
+//
+//
+//	public void setApplicationContextProvder(ApplicationContextProvider applicationContextProvder) {
+//		this.applicationContextProvder = applicationContextProvder;
+//	}
+//}
