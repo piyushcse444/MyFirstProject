@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Visitor Approval Home</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <link href="/Content/bootstrap.css" rel="stylesheet" />
+    <link href="/Content/w3.css" rel="stylesheet" />
+    <link href="/Content/jquery-ui.css" rel="stylesheet" />
+    <link href="/Content/jquery.timepicker.css" rel="stylesheet" />
+    <link href="/Content/font-awesome.min.css" rel="stylesheet" />
+    <link href="/Content/site.css" rel="stylesheet" />
+    <style>
+        @-webkit-keyframes spin {
+            0% {
+                -webkit-transform: rotate(0deg);
+            }
+
+            100% {
+                -webkit-transform: rotate(360deg);
+            }
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Add animation to "page content" */
+        .animate-bottom {
+            position: relative;
+            -webkit-animation-name: animatebottom;
+            -webkit-animation-duration: 1s;
+            animation-name: animatebottom;
+            animation-duration: 1s
+        }
+
+        @-webkit-keyframes animatebottom {
+            from {
+                bottom: -100px;
+                opacity: 0
+            }
+
+            to {
+                bottom: 0px;
+                opacity: 1
+            }
+        }
+
+        @keyframes animatebottom {
+            from {
+                bottom: -100px;
+                opacity: 0
+            }
+
+            to {
+                bottom: 0;
+                opacity: 1
+            }
+        }
+
+        .my-divider {
+            border: none;
+            height: 1px;
+            background-color: var( --secondary-color);
+            margin: 2px 0;
+        }
+
+        .no-display{
+            display:none;
+        }
+
+        /* Media Queries for responsiveness */
+        @media (max-width: 1200px) {
+            .header_wrapper {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .header_right_wrapper {
+                text-align: center;
+            }
+
+            .title-text {
+                margin-bottom: 10px;
+            }
+
+            .header_logo img {
+                height: 40px;
+            }
+
+            .user_details {
+                margin-top: 10px;
+            }
+
+            .nav-wrapper {
+                font-size: 1em;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header_right_wrapper {
+                width: 100%;
+                margin-top: 10px;
+            }
+
+            .nav-wrapper ul {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding-left: 0;
+            }
+
+            .nav-wrapper li {
+                margin: 5px 0;
+            }
+
+            .card-body {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .footer {
+                font-size: 0.7em;
+            }
+
+            .card-body {
+                padding: 10px;
+            }
+
+            .header_wrapper {
+                padding: 5px;
+            }
+
+            .header_logo img {
+                max-height: 35px;
+            }
+
+            .user_details, .login_details {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body style="background: #F7FDFF; background-repeat: no-repeat; background-size: cover; overflow-y:hidden">
+    <div id="overlay">
+        <div id="Otext"><center><i class="fa fa-spin fa-circle-o-notch w3-xxxlarge"></i><br /><button class="w3-btn w3-round w3-white w3-medium" onclick="CancelAjax();">Cancel</button></center></div>
+    </div>
+    <!-- Header Section -->
+    <div class="header_main">
+        <header class="header_wrapper">
+            <div class="header_logo">
+                <img src="/images/SBI.png" height="48" width="100" class="logo" alt="State Bank of India Logo" />
+            </div>
+            <div class="header_right_wrapper">
+
+                <div class="title-text" style="">Athithi Swagatam</div>
+                <div class="user_details_parent" style=""><span class="user_details" style="">Good Evening <strong>Abhimanyu   Kumar</strong> </span></div>
+                
+                <div class="login_details">
+
+                    <div>
+                        <div class="w3-bar-item w3-mobile w3-right">
+                            <div class=""><a class="fa fa-building" style="color: #1BA8E0;"></a> GITC, NAVI MUMBAI</div>
+                            <div class=""><a class="fa fa-clock-o" style="color: #1BA8E0;"></a>  Last Login : 30.12.2026 19:25</div>
+                        </div>
+                    </div>
+                    <div class="w3-bar-item w3-mobile">
+                        <a href="/Home/Logout/1" aria-label="Log off" title="Logoff" class="fa fa-sign-out w3-xxlarge logout-icon w3-hover-text-red" style="font-size: 48px;"></a>
+                    </div>
+                </div>
+            </div>
+        </header>
+    </div>
+
+    <div class="newsletter-updates header_sub">
+        <div class="new-updates">
+            <div class="navall">
+                <nav class="">
+                    <ul class="scrollable-list">
+                        <li align="center">
+                            <a href="/" class="" style="text-decoration:none" title="Home">
+                                <span class="fa-stack fa-lg">
+                                    <i class="fa fa-circle fa-stack-2x"></i>
+                                    <i class="fa fa-home fa-stack-1x fa-inverse w3-xxlarge" style="color: #3e0d7c"></i>
+                                </span>
+                            </a>
+                        </li>
+                        <li>&nbsp;&nbsp;</li>
+                        
+                        <li id="bkBtn">
+                            <a href="javascript:history.back()" class="" style="text-decoration:none" title="Back">
+                                <span class="fa-stack fa-lg">
+                                    <i class="fa fa-circle fa-stack-2x"></i>
+                                    <i class="fa fa-arrow-left fa-stack-1x fa-inverse w3-xxlarge" style="color: #3e0d7c"></i>
+                                </span>
+                            </a>
+                        </li>
+                        
+                    </ul>
+                </nav>
+            </div>
+        </div>
+        <div style="width: 100%; color: #3e0d7c;" class="text-center banner_text w3-padding w3-margin">
+            
+            Welcome to Visitor Management System
+            
+        </div>
+    </div>
+    
+    <div class="container-fluid body-content">
+        <main class="main">
+            <div class="content w3-padding">
+                <div class="card">
+                    <div class="card-header" style="background-color: white; padding-top: 0px; padding-bottom: 0px; font-weight: 400;">
+                        
+    <div class="w3-bar">
+        <div>
+            <h4>Approval</h4>
+        </div>
+    </div>
+
+                    </div>
+                    <div class="card-body" style="background-color: white; height: 700px;">
+                        
+
+
+<div class="w3-row scrollable-div">
+    <div class="card w3-light-grey w3-bar-block w3-col m12 l2 w3-hide-small">
+        <h4 class="w3-bar-item w3-blue">Menu</h4>
+        
+        <a href="/Home/NewTicket" class="w3-bar-item w3-button" style="text-decoration:none"><i class="fa fa-plus-circle w3-xlarge w3-pale-yellow"></i>&nbsp;New Visitor Gatepass Request</a>
+        <a class="w3-button w3-block w3-left-align w3-bar-item" href="/Approver/Requests" style="text-decoration:none">
+            All Previous Visitor Laptop & Accessories Requests<i class="fa fa-caret-down w3-large" onclick="myAccFunc(event)"></i>
+        </a>
+        <div id="demoAcc" class="w3-hide w3-white w3-card-2">
+            <a href="/Approver/Requests/Approved" class="w3-bar-item w3-button" style="text-decoration:none"><i class="fa fa-thumbs-up w3-xlarge w3-text-green"></i>&nbsp;Approved requests</a>
+            <a href="/Approver/Requests/Rejected" class="w3-bar-item w3-button" style="text-decoration:none"><i class="fa fa-thumbs-down w3-xlarge w3-text-red"></i>&nbsp;Not Approved requests</a>
+        </div>
+
+        <a class="w3-button w3-block w3-left-align w3-bar-item" href="/Approver/IGPItemApprvlRequests" style="text-decoration:none">
+            All Previous Item gatepass item approval Requests<i class="fa fa-caret-down w3-large" onclick="myPrevIGitemFunc(event)"></i>
+        </a>
+        <div id="demoAcc2" class="w3-hide w3-white w3-card-2">
+            <a href="/Approver/IGPItemApprvlRequests/Approved" class="w3-bar-item w3-button" style="text-decoration:none"><i class="fa fa-thumbs-up w3-xlarge w3-text-green"></i>&nbsp;Approved requests</a>
+            <a href="/Approver/IGPItemApprvlRequests/Rejected" class="w3-bar-item w3-button" style="text-decoration:none"><i class="fa fa-thumbs-down w3-xlarge w3-text-red"></i>&nbsp;Not Approved requests</a>
+        </div>
+    </div>
+    <div class="w3-sidebar w3-bar-block w3-border-right w3-hide-medium w3-hide-large" style="display:none;" id="mySidebar">
+        <button onclick="document.getElementById('mySidebar').style.display = 'none';" class="w3-bar-item w3-large">Close &times;</button>
+        <a href="/" class="w3-bar-item w3-button" style="text-decoration:none"><i class="fa fa-arrow-left w3-xlarge w3-orange"></i> &nbsp; Back</a>
+        <a href="/Home/NewTicket" class="w3-bar-item w3-button" style="text-decoration:none"><i class="fa fa-plus-circle w3-xlarge w3-pale-yellow"></i>&nbsp;New Request</a>
+        <a class="w3-button w3-block w3-left-align w3-bar-item" href="/Approver/Requests" style="text-decoration:none">
+            All Previous Visitor Laptop & Accessories Requests
+        </a>
+        <div id="demoAcc" class="w3-white w3-card-2">
+            <a href="/Approver/Requests/Approved" class="w3-bar-item w3-button" style="text-decoration:none"><i class="fa fa-thumbs-up w3-xlarge w3-text-green"></i>&nbsp;Approved requests</a>
+            <a href="/Approver/Requests/Rejected" class="w3-bar-item w3-button" style="text-decoration:none"><i class="fa fa-thumbs-down w3-xlarge w3-text-red"></i>&nbsp;Not Approved requests</a>
+        </div>
+
+        <a class="w3-button w3-block w3-left-align w3-bar-item" href="/Approver/Requests" style="text-decoration:none">
+            All Previous Item gatepass item approval Requests
+        </a>
+        <div id="demoAcc2" class="w3-white w3-card-2">
+            <a href="/Approver/IGPItemApprvlRequests/Approved" class="w3-bar-item w3-button" style="text-decoration:none"><i class="fa fa-thumbs-up w3-xlarge w3-text-green"></i>&nbsp;Approved requests</a>
+            <a href="/Approver/IGPItemApprvlRequests/Rejected" class="w3-bar-item w3-button" style="text-decoration:none"><i class="fa fa-thumbs-down w3-xlarge w3-text-red"></i>&nbsp;Not Approved requests</a>
+        </div>
+    </div>
+    <script>
+        function myAccFunc(evt) {
+            var x = document.getElementById("demoAcc");
+            if (x.className.indexOf("w3-show") == -1) {
+                x.className += " w3-show";
+                x.previousElementSibling.className += " w3-green";
+            } else {
+                x.className = x.className.replace(" w3-show", "");
+                x.previousElementSibling.className =
+                    x.previousElementSibling.className.replace(" w3-green", "");
+            }
+            evt.preventDefault();
+        }
+
+        function myPrevIGitemFunc(evt) {
+            var x = document.getElementById("demoAcc2");
+            if (x.className.indexOf("w3-show") == -1) {
+                x.className += " w3-show";
+                x.previousElementSibling.className += " w3-green";
+            } else {
+                x.className = x.className.replace(" w3-show", "");
+                x.previousElementSibling.className =
+                    x.previousElementSibling.className.replace(" w3-green", "");
+            }
+            evt.preventDefault();
+        }
+
+
+
+    </script>
+    <div class="card w3-padding" style="margin-left: 20%;">
+        <div class="card w3-rest w3-border">
+            <header class="w3-container card-header" style="background: linear-gradient(to right, #3399ff 1%, #ffffff 64%);">
+                <h4 class="w3-hide-small"><b>Visitor Laptop & Accessories Approval Pending List</b></h4>
+                <button class="w3-button w3-large w3-hide-medium w3-hide-large" onclick="document.getElementById('mySidebar').style.width = '100%'; document.getElementById('mySidebar').style.display = 'block';">☰</button>
+                <span class="w3-hide-medium w3-hide-large"><strong> Approval Pending</strong></span>
+            </header>
+                    <div class="card w3-round-large w3-margin" style="cursor:pointer;" onclick="this.getElementsByTagName('a')[0].click();">
+                        <header class="w3-row w3-container w3-text-white w3-round-large">
+                            <label class="w3-half"><b>From&nbsp;07-01-2027 &nbsp; 10:00 AM to 09-01-2027 &nbsp; EOD</b></label>
+                            <label class="w3-half"><b>Appointment ID:  0008</b></label>
+                        </header>
+
+                        <div class="w3-container w3-row w3-light-gray w3-round-large">
+                            <div class="w3-half w3-container">
+                                <font color="blue">Meeting with:</font> Piyush Kumar <br />
+                                <font color="blue">Department: </font>IT-FOREIGN OFFICES<br />
+                                <font color="blue">Comments for Approver: </font>please approve
+                            </div>
+                            <div class="w3-half w3-container">
+                                <font color="blue">Initiated By: </font>Piyush Kumar<br />
+                                <font color="blue">Reason: </font>Meeting with Bank Official
+                            </div>
+
+                        </div>
+
+                        <div class="w3-container w3-text-light-grey  w3-medium">
+                            <a class="w3-button w3-block w3-round-large w3-hover-grey w3-blue" href="/Approver/GetAppointment/070120270008" style="text-decoration:none; height:25px; padding-top:1px">Click to View and Approve</a>
+                        </div>
+                    </div>
+                    <div class="card w3-round-large w3-margin" style="cursor:pointer;" onclick="this.getElementsByTagName('a')[0].click();">
+                        <header class="w3-row w3-container w3-text-white w3-round-large">
+                            <label class="w3-half"><b>From&nbsp;01-01-2027 &nbsp; 10:00 AM to 03-01-2027 &nbsp; EOD</b></label>
+                            <label class="w3-half"><b>Appointment ID:  0026</b></label>
+                        </header>
+
+                        <div class="w3-container w3-row w3-light-gray w3-round-large">
+                            <div class="w3-half w3-container">
+                                <font color="blue">Meeting with:</font> Piyush Kumar <br />
+                                <font color="blue">Department: </font>IT-FOREIGN OFFICES<br />
+                                <font color="blue">Comments for Approver: </font>please approve
+                            </div>
+                            <div class="w3-half w3-container">
+                                <font color="blue">Initiated By: </font>Piyush Kumar<br />
+                                <font color="blue">Reason: </font>Meeting with Bank Official
+                            </div>
+
+                        </div>
+
+                        <div class="w3-container w3-text-light-grey  w3-medium">
+                            <a class="w3-button w3-block w3-round-large w3-hover-grey w3-blue" href="/Approver/GetAppointment/010120270026" style="text-decoration:none; height:25px; padding-top:1px">Click to View and Approve</a>
+                        </div>
+                    </div>
+
+        </div>
+        <br />
+        <div class="card w3-rest w3-border">
+            <header class="w3-container card-header" style="background: linear-gradient(to right, #3399ff 1%, #ffffff 64%);">
+                <h4 class="w3-hide-small"><b>Department Admin Approval Pending List</b></h4>
+                <button class="w3-button w3-large w3-hide-medium w3-hide-large" onclick="document.getElementById('mySidebar').style.width = '100%'; document.getElementById('mySidebar').style.display = 'block';">☰</button>
+                <span class="w3-hide-medium w3-hide-large"><strong> Department Admin Approval Pending</strong></span>
+            </header>
+                <div class="w3-text-deep-purple" style="text-align:center"><h5>No Pending Records found</h5></div>
+        </div>
+        <br />
+        <div class="card w3-rest w3-border">
+            <header class="w3-container card-header" style="background: linear-gradient(to right, #3399ff 1%, #ffffff 64%);">
+                <h4 class="w3-hide-small"><b>Item gatepass item approval Pending List</b></h4>
+                <button class="w3-button w3-large w3-hide-medium w3-hide-large" onclick="document.getElementById('mySidebar').style.width = '100%'; document.getElementById('mySidebar').style.display = 'block';">☰</button>
+                <span class="w3-hide-medium w3-hide-large"><strong> Department Admin Approval Pending</strong></span>
+            </header>
+                <div class="w3-text-deep-purple" style="text-align:center"><h5>No Pending Records found</h5></div>
+        </div>
+    </div>
+</div>
+<div id="detailDisplayModal" class="w3-modal">
+    <div class="w3-modal-content w3-card-4">
+        <header class="w3-container w3-blue">
+            <h4 class="w3-text-white">Request Details</h4>
+            <button onclick="document.getElementById('detailDisplayModal').style.display = 'none';" class="w3-button w3-red w3-display-topright" style="margin:5px;padding-top:0px;padding-bottom:0px"><b style="font-size:20px">&times;</b></button>
+        </header>
+        <div class="w3-container" id="bodyForDetail">
+
+        </div>
+
+    </div>
+</div>
+
+
+
+
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <div class="w3-bar bottom-0 end-0 w3-round-medium" style="background-color: #c9e3fa; text-align: center ">
+        <span style="color: #280071; font-size: small ">Privacy Policy: This application is meant to be used by Authorized individuals only. All activities on this application are subject to be monitored by the Bank. Any unauthorized access will be treated as violation of Bank's IS Policy and Standards and shall be penalized accordingly. </span>
+    </div>
+    
+
+    <footer class="bottom-0 end-0">
+        <span>Athithi Swagatam <sup>ver 3.3</sup></>&nbsp;&nbsp;||&nbsp;&nbsp;&copy;&nbsp;2026 Software Factory Department, GITC, State Bank of India&nbsp;&nbsp;||&nbsp;&nbsp;APM ID: Serv_Infr_1434</span>
+    </footer>
+
+    <!--Popup model-->
+    <div class="w3-modal w3-animate-opacity" id="divPopUpModal">
+        <div class="card popup_card" style="margin: 5% auto; max-width: 60%">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 id="headerTitle"></h5>
+                <button onclick="document.getElementById('divPopUpModal').style.display='none'"
+                        class="w3-button w3-large w3-hover-red"
+                        aria-label="Close Modal">
+                    &times;
+                </button>
+            </div>
+            <div id="divPopUpModalBody" class="card-body" style="padding: 1rem;">
+
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript" src="/bundles/jquery"></script>
+    <script type="text/javascript" src="/bundles/bootstrap"></script>
+    <script type="text/javascript" src="/bundles/modernizr"></script>
+    <script type="text/javascript" src="/bundles/jqueryval"></script>
+    <script type="text/javascript" src="/bundles/jquery-ui"></script>
+
+
+    <script src="/bundles/SweetAlert?v=jHNOTCZisElE3VaGuQ2VK2rHwWyBDRRHGAAEN0YfvwE1"></script>
+
+    <script>
+        var request;
+        if (!Modernizr.inputtypes.date) {
+
+            $.getScript("/Scripts/jquery-ui.min.js", function (data, textStatus, jqxhr) {
+                if (textStatus == "success") {
+                    $('input').filter('[type=date]').datepicker({ dateFormat: 'dd-mm-yy' }).datepicker("setDate", "0");
+                }
+            });
+        }
+        if (true)//!Modernizr.inputtypes.time)
+        {
+            $.getScript("/Scripts/jquery.timepicker.js", function (data, textStatus, jqxhr) {
+                if (textStatus == "success") {
+                    $('input').filter('[type=time]').timepicker().timepicker({ defaultValue: '10:00am' });
+                }
+            });
+        }
+        (function ($) {
+
+            $.fn.initValidation = function () {
+
+                $(this).removeData("validator");
+                $(this).removeData("unobtrusiveValidation");
+                $.validator.unobtrusive.parse(this);
+
+                return this;
+            };
+
+        }(jQuery));
+        if (!String.prototype.endsWith) {
+            String.prototype.endsWith = function (searchString, position) {
+                var subjectString = this.toString();
+                if (typeof position !== 'number' || !isFinite(position) || Math.floor(position) !== position || position > subjectString.length) {
+                    position = subjectString.length;
+                }
+                position -= searchString.length;
+                var lastIndex = subjectString.lastIndexOf(searchString, position);
+                return lastIndex !== -1 && lastIndex === position;
+            };
+        }
+        function Busy() {
+            console.log("busy");
+            document.getElementById("overlay").style.display = "block";
+        }
+
+        function Free() {
+            console.log("free");
+            document.getElementById("overlay").style.display = "none";
+        }
+        function CancelAjax() {
+            if (request && request.readyState != 4 && request.readyState != 0) {
+                request.abort();
+                Free();
+            } else {
+                Free();
+            }
+        }
+    </script>
+    <script type="text/javascript" language="javascript">
+        var versionUpdate = (new Date()).getTime();
+        var script = document.createElement("script");
+        script.type = "text/javascript";
+        script.src = "/Scripts/Commons.js?v=" + versionUpdate;
+        document.body.appendChild(script);
+    </script>
+    
+    <script src="/Scripts/DataTables/jquery.dataTables.js"></script>
+    <script src="/Scripts/moment.min.js"></script>
+    <script src="/Scripts/datetime-moment.js"></script>
+    <script>
+
+    //$('#ResultTableData').dataTable({
+    //    "pagingType": "full_numbers"
+    //});
+
+    function onpasteNoSPLKey(obj, event) {
+        var k = (event.clipboardData || window.clipboardData).getData('text/plain');
+        var letters = /^[ A-Za-z0-9.,()-]*$/;
+        if (k.match(letters)) {
+            return true;
+        }
+        else {
+            //alert('Please input alphanumeric characters only');
+            obj.value = k.replace(/[^ A-Za-z0-9.,()-]/g, '');
+            return false;
+        }
+    }
+    function ValidateKeyPress(evt, pvaltype) {
+        var theEvent = evt || window.event;
+        var key = theEvent.keyCode || theEvent.which;
+        key = String.fromCharCode(key);
+        if (pvaltype == "AN") {
+            var regex = /^[ A-Za-z0-9]*$/;
+        }
+        else if (pvaltype == "N") {
+            var regex = /^[0-9]*$/;
+        }
+        else if (pvaltype == "EM") {
+            var regex = /^[ A-Za-z0-9@.-]*$/;
+        }
+        else {
+            var regex = /^[ A-Za-z0-9.,()-]*$/;
+        }
+        if (!regex.test(key)) {
+            theEvent.returnValue = false;
+            if (theEvent.preventDefault) theEvent.preventDefault();
+        }
+    }
+
+    function openDetails(evt, requestNumber) {
+        Busy();
+        document.getElementById("bodyForDetail").innerHTML = "";
+        request = $.post("/IGPHome/GetAppointmentDetail", { uniqueID: requestNumber }, function (result) {
+            document.getElementById("bodyForDetail").innerHTML = result;
+            document.getElementById('detailDisplayModal').style.display = 'block';
+            Free();
+        });
+
+    }
+
+    function fnAppvDeptAdmin(tx_addrej, tx_id, tx_ptype) {
+
+        var ar_msg = "Approved";
+        var appvl_msg = "Accept";
+        if (tx_addrej == "A") {
+            ar_msg = "Approved";
+            appvl_msg = "Approve";
+        }
+        else {
+            ar_msg = "Rejected";
+            appvl_msg = "Reject";
+        }
+
+
+        if (confirm("Sure to " + appvl_msg + " Department Admin?")) {
+            Busy();
+            request = $.post("/IGPHome/ApprvRejDeptAdmin", { txid: tx_id, txaddrej: tx_addrej, txptype: tx_ptype, hijacktoken: '11787896-2524-4562' }, function (result) {
+                if (result != null) {
+                    if (result.status == "S") {
+                        alert("Department Admin Changes " + ar_msg);
+                        Free();
+                        document.location.reload();
+
+                    } else {
+                        alert(result.message);
+                        Free();
+                    }
+                }
+                else {
+                    alert("Invalid Request. Please try later...");
+                }
+                Free();
+            });
+        }
+        else {
+            alert("Approval Cancelled by user");
+        }
+    }
+
+    function HODAppvrItem(evt, requestNumber) {
+        var conf = confirm("Do you want to give approval for item?");
+        if (conf) {
+            {
+                var form = $('#HODAppvrItemForm')[0];
+                var dataString = new FormData(form);
+                //alert(dataString);
+                Busy();
+                request = $.ajax({
+                    type: "POST",
+                    url: "/IGPHome/HODAppvrItem",
+                    data: dataString,
+                    cache: false,
+                    contentType: false,
+                    processData: false,
+                    success: function (result) {
+                        if (result.status == 200) {
+                            //alert('success');
+                            //Free();
+                            //openDetails(evt, requestNumber);
+                            // alert(requestNumber);
+                            var gatepassid = requestNumber.substring(0, 4);
+                            var date = requestNumber.substring(4, 12);
+
+                            alert("Items are successfully approved for Gatepass ID: " + gatepassid + " and Gatepass Date: " + date);
+                            document.getElementById("bodyForDetail").innerHTML = "";
+                            document.getElementById('detailDisplayModal').style.display = 'none';
+                            location.reload();
+                            //getData(document.getElementById('monthPicker').value, document.getElementById('yearPicker').value);
+                            Free();
+                        } else {
+                            //alert(result.message);
+                            //Free();
+                            alert(result.message);
+                            document.getElementById("bodyForDetail").innerHTML = "";
+                            document.getElementById('detailDisplayModal').style.display = 'none';
+                            Free();
+                        }
+
+                    }
+                });
+            }
+        }
+    }
+
+    function canRejReq(evt, requestNumber, formID) {
+
+        if ($("#RejCanc_Rem").val().length == 0 || $("#RejCanc_Rem").val() == '') {
+            alert("Please input remarks for Rejection/ Cancellation.");
+            $("#RejCanc_Rem").focus;
+        }
+        else {
+            var conf = confirm("Please Confirm Cancellation of the Gatepass request");
+
+            if (conf) {
+                var form = $('#' + formID)[0];
+                var dataString = new FormData(form);
+                Busy();
+                request = $.ajax({
+                    type: "POST",
+                    url: "/IGPHome/canRejReq",
+                    data: dataString,
+                    cache: false,
+                    contentType: false,
+                    processData: false,
+                    success: function (result) {
+                        if (result.status == 200) {
+                            //alert(datastring);
+                            var gatepassid = requestNumber.substring(0, 4);
+                            var date = requestNumber.substring(4, 12);
+                            alert("Request rejected for Gatepass ID: " + gatepassid + " and Gatepass Date: " + date);
+                            document.getElementById("bodyForDetail").innerHTML = "";
+                            document.getElementById('detailDisplayModal').style.display = 'none';
+                            location.reload();
+                            //getData(document.getElementById('monthPicker').value, document.getElementById('yearPicker').value);
+                            Free();
+                        } else {
+                            alert(result.message);
+                            document.getElementById("bodyForDetail").innerHTML = "";
+                            document.getElementById('detailDisplayModal').style.display = 'none';
+                            Free();
+                        }
+
+                    }
+                });
+            }
+        }
+    }
+
+    function openVisitor(evt, cityName) {
+        var i, x, tablinks;
+        x = document.getElementsByClassName("city");
+        for (i = 0; i < x.length; i++) {
+            x[i].style.display = "none";
+        }
+        tablinks = document.getElementsByClassName("tablink");
+        for (i = 0; i < x.length; i++) {
+            tablinks[i].className = tablinks[i].className.replace(" w3-border-red", "");
+        }
+        document.getElementById(cityName).style.display = "block";
+        evt.currentTarget.firstElementChild.className += " w3-border-red";
+    }
+    </script>
+
+    
+    <div id="dynamicScriptPosition">
+
+    </div>
+    <script>
+        $(window).on('mouseover', (function () {
+            window.onbeforeunload = null;
+        }));
+        $(window).on('mouseout', (function () {
+            window.onbeforeunload = logoff;
+        }));
+        function logoff(btn) {
+            //alert('logout');
+            //alert(btn);
+            if (btn) {
+                $.post("/Home/SendOff");
+                //window.location = "https://sso.sbi.co.in/adfs/ls/?wa=wsignout1.0";
+
+            }
+            else {
+                //here code for browser close logout
+            }
+
+        }
+        var prevKey = "";
+        $(document).keydown(function (e) {
+            if (e.key == "F5") {
+                window.onbeforeunload = logoff;
+            }
+            else if (e.key.toUpperCase() == "W" && prevKey == "CONTROL") {
+                window.onbeforeunload = logoff;
+            }
+            else if (e.key.toUpperCase() == "R" && prevKey == "CONTROL") {
+                window.onbeforeunload = logoff;
+            }
+            else if (e.key.toUpperCase() == "F4" && (prevKey == "ALT" || prevKey == "CONTROL")) {
+                window.onbeforeunload = logoff;
+            }
+            prevKey = e.key.toUpperCase();
+        });
+    </script>
+
+    <script>
+        $(document).ready(function () {
+            var idleInterval = setInterval("timerIncrement()", 60000);
+        });
+    </script>
+
+</body>
+
+</html>
