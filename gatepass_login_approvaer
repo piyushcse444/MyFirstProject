@@ -1,0 +1,109 @@
+import requests
+from bs4 import BeautifulSoup
+from requests_negotiate_sspi import HttpNegotiateAuth
+from loguru import logger  
+import sys
+
+logger.remove()
+logger.add(sys.stderr, level="INFO", format="<green>{time:HH:mm:ss}</green> | <level>{level: <8}</level> | <cyan>{message}</cyan>")
+logger.add("gatepass_auth_detailed.log", rotation="1 MB", level="DEBUG")
+
+requests.packages.urllib3.disable_warnings(requests.packages.urllib3.exceptions.InsecureRequestWarning)
+
+
+
+def generate_headers():
+    return {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        "Origin": "https://gatepass.sbi",
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
+    }
+
+def print_all_cookies(cookies):
+    cookie_dict = cookies.get_dict()
+    logger.info(f"Total cookies in session: {len(cookie_dict)}")
+    for name, value in cookie_dict.items():
+        if name in ["ASP.NET_SessionId", "FedAuth", "FedAuth1"]:
+            logger.success(f"CRITICAL COOKIE -> {name}: {value[:15]}...")
+        else:
+            logger.debug(f"Other Cookie -> {name}: {value[:10]}...")
+      
+
+def gatepass_login():
+    app_url = "https://gatepass.sbi"
+    logger.info("Starting GatePass Login Sequence")
+    session = requests.Session()
+    session.headers.update(generate_headers())
+
+    try:
+        logger.info("Step 1: Fetching dynamic SSO URL...")
+        initial_res = session.get(app_url, verify=False, timeout=20)
+        dynamic_sso_url = initial_res.url
+        logger.success(f"Redirected to SSO: {dynamic_sso_url}")
+
+        logger.info("Step 2: Authenticating at ADFS (Negotiate/SSPI)...")
+        sso_res = session.get(dynamic_sso_url, auth=HttpNegotiateAuth(), verify=False)
+        
+        logger.debug(f"ADFS Status: {sso_res.status_code} | Body Size: {len(sso_res.text)}")
+        if sso_res.status_code != 200:
+            logger.error(f"ADFS Auth Failed! Status: {sso_res.status_code}")
+            return None
+
+        logger.info("Step 3: Extracting SAML Response from ADFS...")
+        soup = BeautifulSoup(sso_res.text, 'html.parser')
+        form = soup.find('form')
+
+        if form:
+            action_url = form.get('action')
+            form_data = {tag.get('name'): tag.get('value') for tag in form.find_all('input', type='hidden')}
+            logger.debug(f"Form action extracted: {action_url}")
+            logger.debug(f"Hidden fields captured: {list(form_data.keys())}")
+
+            if action_url and form_data:
+                logger.info(f"Step 4: Posting SAML Token to GatePass...")
+                final_response = session.post(action_url, data=form_data, verify=False)
+                
+                logger.info(f"Landing URL: {final_response.url} | Status: {final_response.status_code}")
+               
+                if any(x in final_response.text for x in ["Logout", "Dashboard", "Welcome"]):
+                    logger.success(" LOGIN SUCCESS: Dashboard markers detected!")
+                    return session
+                else:
+                    logger.warning("⚠️ Login reached final page but could not verify Dashboard markers.")
+                    return session 
+            else:
+                logger.error("SAML Form action or data is missing.")
+        else:
+            logger.error("No form found in ADFS response. Check if user has access.")
+        
+    except Exception as e:
+        logger.exception(f"Fatal crash during login: {e}") 
+
+def approver_page(session):
+    approver_page_url = "https://gatepass.sbi/Approver/Index"
+    logger.info(f"Navigating to approver page: {approver_page_url}")
+    
+    try:
+        response = session.get(approver_page_url, verify=False, headers={"Referer": "https://gatepass.sbi/"})
+        logger.debug(f"Page Fetch Status: {response.status_code}")
+        // 
+        return get__RequestVerificationToken(session.cookies)
+    except Exception as e:
+        logger.error(f"Failed to load ticket page: {e}")
+        return session, None, None
+
+if __name__ == "__main__":
+    logger.info("--- Execution Started ---")
+    authenticated_session = gatepass_login()
+    
+    if authenticated_session:
+        print_all_cookies(authenticated_session.cookies)
+        __RequestVerificationToken = approver_page(authenticated_session)
+        
+        if __RequestVerificationToken:
+            logger.success(f"Final Tokens Ready -> __RequestVerificationToken: {__RequestVerificationToken[:8]}...")
+        else:
+            logger.error("Script finished but tokens were not captured properly.")
+    else:
+        logger.critical("🛑 Process Terminated: Session could not be established.")
