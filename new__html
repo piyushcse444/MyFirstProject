@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Visitor Approve Appointment</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <link href="/Content/bootstrap.css" rel="stylesheet" />
+    <link href="/Content/w3.css" rel="stylesheet" />
+    <link href="/Content/jquery-ui.css" rel="stylesheet" />
+    <link href="/Content/jquery.timepicker.css" rel="stylesheet" />
+    <link href="/Content/font-awesome.min.css" rel="stylesheet" />
+    <link href="/Content/site.css" rel="stylesheet" />
+    <style>
+        @-webkit-keyframes spin {
+            0% {
+                -webkit-transform: rotate(0deg);
+            }
+
+            100% {
+                -webkit-transform: rotate(360deg);
+            }
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Add animation to "page content" */
+        .animate-bottom {
+            position: relative;
+            -webkit-animation-name: animatebottom;
+            -webkit-animation-duration: 1s;
+            animation-name: animatebottom;
+            animation-duration: 1s
+        }
+
+        @-webkit-keyframes animatebottom {
+            from {
+                bottom: -100px;
+                opacity: 0
+            }
+
+            to {
+                bottom: 0px;
+                opacity: 1
+            }
+        }
+
+        @keyframes animatebottom {
+            from {
+                bottom: -100px;
+                opacity: 0
+            }
+
+            to {
+                bottom: 0;
+                opacity: 1
+            }
+        }
+
+        .my-divider {
+            border: none;
+            height: 1px;
+            background-color: var( --secondary-color);
+            margin: 2px 0;
+        }
+
+        .no-display{
+            display:none;
+        }
+
+        /* Media Queries for responsiveness */
+        @media (max-width: 1200px) {
+            .header_wrapper {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .header_right_wrapper {
+                text-align: center;
+            }
+
+            .title-text {
+                margin-bottom: 10px;
+            }
+
+            .header_logo img {
+                height: 40px;
+            }
+
+            .user_details {
+                margin-top: 10px;
+            }
+
+            .nav-wrapper {
+                font-size: 1em;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header_right_wrapper {
+                width: 100%;
+                margin-top: 10px;
+            }
+
+            .nav-wrapper ul {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding-left: 0;
+            }
+
+            .nav-wrapper li {
+                margin: 5px 0;
+            }
+
+            .card-body {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .footer {
+                font-size: 0.7em;
+            }
+
+            .card-body {
+                padding: 10px;
+            }
+
+            .header_wrapper {
+                padding: 5px;
+            }
+
+            .header_logo img {
+                max-height: 35px;
+            }
+
+            .user_details, .login_details {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body style="background: #F7FDFF; background-repeat: no-repeat; background-size: cover; overflow-y:hidden">
+    <div id="overlay">
+        <div id="Otext"><center><i class="fa fa-spin fa-circle-o-notch w3-xxxlarge"></i><br /><button class="w3-btn w3-round w3-white w3-medium" onclick="CancelAjax();">Cancel</button></center></div>
+    </div>
+    <!-- Header Section -->
+    <div class="header_main">
+        <header class="header_wrapper">
+            <div class="header_logo">
+                <img src="/images/SBI.png" height="48" width="100" class="logo" alt="State Bank of India Logo" />
+            </div>
+            <div class="header_right_wrapper">
+
+                <div class="title-text" style="">Athithi Swagatam</div>
+                <div class="user_details_parent" style=""><span class="user_details" style="">Good Evening <strong>Abhimanyu   Kumar</strong> </span></div>
+                
+                <div class="login_details">
+
+                    <div>
+                        <div class="w3-bar-item w3-mobile w3-right">
+                            <div class=""><a class="fa fa-building" style="color: #1BA8E0;"></a> GITC, NAVI MUMBAI</div>
+                            <div class=""><a class="fa fa-clock-o" style="color: #1BA8E0;"></a>  Last Login : 31.12.2026 14:12</div>
+                        </div>
+                    </div>
+                    <div class="w3-bar-item w3-mobile">
+                        <a href="/Home/Logout/1" aria-label="Log off" title="Logoff" class="fa fa-sign-out w3-xxlarge logout-icon w3-hover-text-red" style="font-size: 48px;"></a>
+                    </div>
+                </div>
+            </div>
+        </header>
+    </div>
+
+    <div class="newsletter-updates header_sub">
+        <div class="new-updates">
+            <div class="navall">
+                <nav class="">
+                    <ul class="scrollable-list">
+                        <li align="center">
+                            <a href="/" class="" style="text-decoration:none" title="Home">
+                                <span class="fa-stack fa-lg">
+                                    <i class="fa fa-circle fa-stack-2x"></i>
+                                    <i class="fa fa-home fa-stack-1x fa-inverse w3-xxlarge" style="color: #3e0d7c"></i>
+                                </span>
+                            </a>
+                        </li>
+                        <li>&nbsp;&nbsp;</li>
+                        
+                        <li id="bkBtn">
+                            <a href="javascript:history.back()" class="" style="text-decoration:none" title="Back">
+                                <span class="fa-stack fa-lg">
+                                    <i class="fa fa-circle fa-stack-2x"></i>
+                                    <i class="fa fa-arrow-left fa-stack-1x fa-inverse w3-xxlarge" style="color: #3e0d7c"></i>
+                                </span>
+                            </a>
+                        </li>
+                        
+                    </ul>
+                </nav>
+            </div>
+        </div>
+        <div style="width: 100%; color: #3e0d7c;" class="text-center banner_text w3-padding w3-margin">
+            
+            Welcome to Visitor Management System
+            
+        </div>
+    </div>
+    
+    <div class="container-fluid body-content">
+        <main class="main">
+            <div class="content w3-padding">
+                <div class="card">
+                    <div class="card-header" style="background-color: white; padding-top: 0px; padding-bottom: 0px; font-weight: 400;">
+                        
+                    </div>
+                    <div class="card-body" style="background-color: white; height: 700px;">
+                        
+
+<style>
+    label {
+        color: var(--primary-color);
+    }
+
+    legend {
+        font-size: 1rem;
+        color: var(--primary-color);
+    }
+    .scrollable-div {
+        /*width: 300px;*/ /* Set width of the div */
+        height: 680px; /* Set height of the div */
+        overflow-y: auto; /* Enable vertical scrolling */
+        /*border: 1px solid #000;*/ /* Optional: adds a border for visual clarity */
+    }
+</style>
+<div class="w3-row">
+    <div class="w3-light-grey w3-bar-block w3-col m12 l2 w3-hide-small">
+        <h4 class="w3-bar-item w3-blue">Menu</h4>
+        
+        <a href="/Home/NewTicket" class="w3-bar-item w3-button" style="text-decoration:none"><i class="fa fa-plus-circle w3-xlarge w3-pale-yellow"></i>&nbsp;New Request</a>
+    </div>
+    <div class="w3-sidebar w3-bar-block w3-border-right w3-hide-medium w3-hide-large" style="display:none" id="mySidebar">
+        <button onclick="document.getElementById('mySidebar').style.display = 'none';" class="w3-bar-item w3-large">Close &times;</button>
+        <h3 class="w3-bar-item w3-blue">Menu</h3>
+        <a href="/Approver/Index" class="w3-bar-item w3-button" style="text-decoration:none"><i class="fa fa-arrow-left w3-xlarge w3-orange"></i> &nbsp; Back</a>
+        <a href="/Home/NewTicket" class="w3-bar-item w3-button" style="text-decoration:none"><i class="fa fa-plus-circle w3-xlarge w3-pale-yellow"></i>&nbsp;New Request</a>
+    </div>
+    <div class="w3-rest scrollable-div" style="margin-left:5%">
+        <div class="card">
+            <header class="card-header w3-container">
+                <h4 class="w3-hide-small w3-padding"> Request Approval</h4>
+                <button class="w3-button w3-large w3-hide-medium w3-hide-large" onclick="document.getElementById('mySidebar').style.width = '100%'; document.getElementById('mySidebar').style.display = 'block';">☰</button>
+                <span class="w3-hide-medium w3-hide-large"><strong>Request Approval</strong></span>
+            </header>
+            <div class="w3-container card-body">
+                <fieldset class="border rounded-3 p-3">
+                    <legend class="float-none w-auto px-3">Appointment Details</legend>
+                    <div class="w3-row">
+                        <div class="w3-col m6 l4 w3-container">
+                            <label class="w3-text-black"><b>Start Date</b></label>
+                            <input class="w3-input w3-border w3-round" type="text" readonly value="31-12-2026 01:58 PM">
+                        </div>
+                        <div class="w3-col m6 l4 w3-container">
+                            <label class="w3-text-black"><b>To Date</b></label>
+                            <input class="w3-input w3-border w3-round" type="text" readonly value="01-01-2027">
+                        </div>
+                        <div class="w3-col m6 l4 w3-container">
+                            <label class="w3-text-black"><b>AppointmentID</b></label>
+                            <input class="w3-input w3-border w3-round" type="text" readonly value=" 0418">
+                        </div>
+                    </div>
+                    <div class="w3-row">
+                        <div class="w3-third w3-container">
+                            <label class="w3-text-black"><b>Department</b></label>
+                            <input class="w3-border w3-round w3-input" type="text" readonly value="IT-FOREIGN OFFICES">
+                        </div>
+                        <div class="w3-third w3-container">
+                            <label class="w3-text-black"><b>Floor/Wing</b></label>
+                            <input class="w3-border w3-round w3-input" type="text" readonly value="2/B,2/A">
+                        </div>
+                        <div class="w3-third w3-container">
+                            <label class="w3-text-black"><b>Building</b></label>
+                            <input class="w3-border w3-round w3-input" type="text" readonly value="LnT Seawoods Building">
+                        </div>
+                    </div>
+                    
+                    <div class="w3-row">
+                        <div class="w3-third w3-container">
+                            <label class="w3-text-black"><b>Reason</b></label>
+                            <input class="w3-border w3-round w3-input" type="text" readonly value="Meeting with Bank Official">
+                        </div>
+                        <div class="w3-third w3-container">
+                            <label class="w3-text-black"><b>Comments for Approver</b></label>
+                            <input class="w3-border w3-round w3-input" type="text" readonly value="please approve">
+                        </div>
+                    </div>
+                </fieldset>
+                
+                <fieldset class="border rounded-3 p-3">
+                    <legend class="float-none w-auto px-3">Meeting With</legend>
+                    <div class="w3-row">
+                        <div class="w3-col m6 l4 w3-container">
+                            <label class="w3-text-black"><b>Name</b></label>
+                            <input class="w3-border w3-round w3-input" type="text" readonly value="Piyush Kumar">
+                        </div>
+                        <div class="w3-col m6 l3 w3-container" ">
+                            <label class="w3-text-black"><b>Designation</b></label>
+                            <input class="w3-border w3-round w3-input" type="text" readonly value="On probation (S)">
+                        </div>
+                        <div class="w3-col m6 l3 w3-container">
+                            <label class="w3-text-black"><b>Phone</b></label>
+                            <input class="w3-border w3-round w3-input" type="text" readonly value="9113196913">
+                        </div>
+                        <div class="w3-col m6 l2 w3-container">
+                            <label class="w3-text-black"><b>PF</b></label>
+                            <input class="w3-border w3-round w3-input" type="text" readonly value="1084670">
+                        </div>
+                    </div>
+                </fieldset>
+                
+                <fieldset class="border rounded-3 p-3">
+                    <legend class="float-none w-auto px-3">Initiated By</legend>
+                    <div class="w3-row">
+                        <div class="w3-col m6 l4 w3-container">
+                            <label class="w3-text-black"><b>Name</b></label>
+                            <input class="w3-border w3-round w3-input" type="text" readonly value="Piyush Kumar">
+                        </div>
+                        <div class="w3-col m6 l3 w3-container">
+                            <label class="w3-text-black"><b>Designation</b></label>
+                            <input class="w3-border w3-round w3-input" type="text" readonly value="On probation (S)">
+                        </div>
+                        <div class="w3-col m6 l3 w3-container">
+                            <label class="w3-text-black"><b>Phone</b></label>
+                            <input class="w3-border w3-round w3-input" type="text" readonly value="9113196913">
+                        </div>
+                        <div class="w3-col m6 l2 w3-container">
+                            <label class="w3-text-black"><b>PF</b></label>
+                            <input class="w3-border w3-round w3-input" type="text" readonly value="1084670">
+                        </div>
+                    </div>
+                </fieldset>
+                
+                <fieldset class="border rounded-3 p-3">
+                    <legend class="float-none w-auto px-3">Visitors</legend>
+                    <div class="w3-row">
+                        <div class="w3-third w3-container">
+                            <label class="w3-text-black"><b>Visitor Type</b></label>
+                            <input class="w3-border w3-round w3-input" type="text" readonly value="General Visitor">
+                        </div>
+                        <div class="w3-third w3-container">
+                            <label class="w3-text-black"><b>Click to get Visitor details</b></label>
+                            <br/>
+                            <button class="btn btn-primary" onclick="getVisitors('311220260418');">View Visitor&nbsp;<i class="fa fa-eye fa-2x w3-text-yellow"></i></button>
+                        </div>
+                    </div>
+                    <div class="w3-row">
+                        <div class="w3-third w3-container">
+                            <label class="w3-text-black"><b>Laptop Count</b></label>
+                            <input class="w3-border w3-round w3-input" type="text" readonly value="0">
+                        </div>
+                        <div class="w3-third w3-container">
+                            <label class="w3-text-black"><b>Accessories</b></label>
+                            <input class="w3-border w3-round w3-input" type="text" readonly value="NO">
+                        </div>
+                        
+                    </div>
+                </fieldset>
+                
+                            
+                    <br />
+
+                    <div class="w3-row">
+                        <div class="w3-half" style="padding-right:10px">
+<form action="/Approver/Reject" method="post"><input name="__RequestVerificationToken" type="hidden" value="TlpvU2lFmxWYkiG8-I1YCR28GXEobpAuIpaL21_53qpneQp8jnQLYru6gP4_jPXg4s4PuLFAuu7on5UVeJUwZa8VWk1Xh_LB63uSdyYLFoCheXHPk7QpG03K2d6s6nlWCd3YupozEUFzbgw4K8RjQw2" />                                <label><font color="">Remarks if being rejected </font><font color="red"><span class="field-validation-valid" data-valmsg-for="CommByApprvr" data-valmsg-replace="true"></span></font></label>
+<input class="w3-border w3-input " data-val="true" data-val-length="Comments for Rejection should be between 10 and 100 chars" data-val-length-max="100" data-val-length-min="10" data-val-regex="Allowed Characters are alphabets, numbers, -.,?()_ only" data-val-regex-pattern="^[a-zA-Z]+[ a-zA-Z0-9-.,()]*$" data-val-required="*Required" id="CommByApprvr" name="CommByApprvr" placeholder="Remarks for Rejection" type="text" value="" /><input id="appointmentID" name="appointmentID" type="hidden" value="311220260418" />                                <input type="button" value="Reject" class="btn btn-danger w3-round-large w3-input" style="margin-top:10px; align-content:center" onclick="fnConfReject(this.form);" />
+</form>                        </div>
+                        <div class="w3-half" style="padding-left:10px">
+                            <br />
+<form action="/Approver/Approve" method="post"><input name="__RequestVerificationToken" type="hidden" value="xBE0kqau8lOb0pUhvTGsi3ofaCDalDivJnzgEzGVp-9y9Q2gT27UBIDXxdou45aivlvTMUYWfdY8kQ9EYoq4Kzy0AmlrWQ5eSu5hlUVuaJ2aMUYk0GwR5Yw0zTVh6CiVF-u84yQSk7LSDZEKhZeW-A2" /><input id="appointmentID" name="appointmentID" type="hidden" value="311220260418" />                                <input type="button" value="Approve" class="btn btn-success w3-round-large w3-input" style="margin-top:51px;" onclick="fnConfApprove(this.form);" />
+</form>                        </div>
+                    </div>
+                    <br />
+                    <div class="card-footer">
+                        <center>
+                            <b>Created On: 31-12-2026 01:53 PM</b>
+                        </center>
+                    </div>
+                </div>
+        </div>
+        </br>
+    </div>
+</div>
+    <div class="modal fade" id="VisitorDetailModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div id="print-me">
+
+                </div>
+                <div class="modal-footer">
+                    <!-- This is where I specify the div to print -->
+                    <button type="button" class="btn btn-default" style="border:1px solid blue" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <div class="w3-bar bottom-0 end-0 w3-round-medium" style="background-color: #c9e3fa; text-align: center ">
+        <span style="color: #280071; font-size: small ">Privacy Policy: This application is meant to be used by Authorized individuals only. All activities on this application are subject to be monitored by the Bank. Any unauthorized access will be treated as violation of Bank's IS Policy and Standards and shall be penalized accordingly. </span>
+    </div>
+    
+
+    <footer class="bottom-0 end-0">
+        <span>Athithi Swagatam <sup>ver 3.3</sup></>&nbsp;&nbsp;||&nbsp;&nbsp;&copy;&nbsp;2026 Software Factory Department, GITC, State Bank of India&nbsp;&nbsp;||&nbsp;&nbsp;APM ID: Serv_Infr_1434</span>
+    </footer>
+
+    <!--Popup model-->
+    <div class="w3-modal w3-animate-opacity" id="divPopUpModal">
+        <div class="card popup_card" style="margin: 5% auto; max-width: 60%">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 id="headerTitle"></h5>
+                <button onclick="document.getElementById('divPopUpModal').style.display='none'"
+                        class="w3-button w3-large w3-hover-red"
+                        aria-label="Close Modal">
+                    &times;
+                </button>
+            </div>
+            <div id="divPopUpModalBody" class="card-body" style="padding: 1rem;">
+
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript" src="/bundles/jquery"></script>
+    <script type="text/javascript" src="/bundles/bootstrap"></script>
+    <script type="text/javascript" src="/bundles/modernizr"></script>
+    <script type="text/javascript" src="/bundles/jqueryval"></script>
+    <script type="text/javascript" src="/bundles/jquery-ui"></script>
+
+
+    <script src="/bundles/SweetAlert?v=jHNOTCZisElE3VaGuQ2VK2rHwWyBDRRHGAAEN0YfvwE1"></script>
+
+    <script>
+        var request;
+        if (!Modernizr.inputtypes.date) {
+
+            $.getScript("/Scripts/jquery-ui.min.js", function (data, textStatus, jqxhr) {
+                if (textStatus == "success") {
+                    $('input').filter('[type=date]').datepicker({ dateFormat: 'dd-mm-yy' }).datepicker("setDate", "0");
+                }
+            });
+        }
+        if (true)//!Modernizr.inputtypes.time)
+        {
+            $.getScript("/Scripts/jquery.timepicker.js", function (data, textStatus, jqxhr) {
+                if (textStatus == "success") {
+                    $('input').filter('[type=time]').timepicker().timepicker({ defaultValue: '10:00am' });
+                }
+            });
+        }
+        (function ($) {
+
+            $.fn.initValidation = function () {
+
+                $(this).removeData("validator");
+                $(this).removeData("unobtrusiveValidation");
+                $.validator.unobtrusive.parse(this);
+
+                return this;
+            };
+
+        }(jQuery));
+        if (!String.prototype.endsWith) {
+            String.prototype.endsWith = function (searchString, position) {
+                var subjectString = this.toString();
+                if (typeof position !== 'number' || !isFinite(position) || Math.floor(position) !== position || position > subjectString.length) {
+                    position = subjectString.length;
+                }
+                position -= searchString.length;
+                var lastIndex = subjectString.lastIndexOf(searchString, position);
+                return lastIndex !== -1 && lastIndex === position;
+            };
+        }
+        function Busy() {
+            console.log("busy");
+            document.getElementById("overlay").style.display = "block";
+        }
+
+        function Free() {
+            console.log("free");
+            document.getElementById("overlay").style.display = "none";
+        }
+        function CancelAjax() {
+            if (request && request.readyState != 4 && request.readyState != 0) {
+                request.abort();
+                Free();
+            } else {
+                Free();
+            }
+        }
+    </script>
+    <script type="text/javascript" language="javascript">
+        var versionUpdate = (new Date()).getTime();
+        var script = document.createElement("script");
+        script.type = "text/javascript";
+        script.src = "/Scripts/Commons.js?v=" + versionUpdate;
+        document.body.appendChild(script);
+    </script>
+    
+        <script>
+            function getVisitors(uniqueID) {
+                //console.log(uniqueID);
+                $('#print-me').html("");
+
+                $.post("/Approver/getVisitorDetails", { uniqueID: uniqueID }, function (result) {
+                    $('#print-me').html(result);
+                    $('#VisitorDetailModal').modal('show');
+                });
+
+                //$.noConflict();
+                //$('#VisitorDetailModal').modal('toggle');
+
+            }
+
+        </script>
+        <script>
+            function openVisitor(evt, cityName) {
+                var i, x, tablinks;
+                x = document.getElementsByClassName("city");
+                for (i = 0; i < x.length; i++) {
+                    x[i].style.display = "none";
+                }
+                tablinks = document.getElementsByClassName("tablink");
+                for (i = 0; i < x.length; i++) {
+                    tablinks[i].className = tablinks[i].className.replace(" w3-border-red", "");
+                }
+                document.getElementById(cityName).style.display = "block";
+                evt.currentTarget.firstElementChild.className += " w3-border-red";
+            }
+
+        </script>
+        <script>
+            function fnConfReject(frm) {
+                var conf = confirm("Please Confirm Rejection of the Appointment Approval");
+                if (conf) {
+                    frm.submit();
+                }
+
+            }
+            function fnConfApprove(frm) {
+                var conf = confirm("Please Confirm Approval of the Appointment Approval");
+                if (conf) {
+                    frm.submit();
+                }
+            }
+
+        </script>
+    
+    
+    <div id="dynamicScriptPosition">
+
+    </div>
+    <script>
+        $(window).on('mouseover', (function () {
+            window.onbeforeunload = null;
+        }));
+        $(window).on('mouseout', (function () {
+            window.onbeforeunload = logoff;
+        }));
+        function logoff(btn) {
+            //alert('logout');
+            //alert(btn);
+            if (btn) {
+                $.post("/Home/SendOff");
+                //window.location = "https://sso.sbi.co.in/adfs/ls/?wa=wsignout1.0";
+
+            }
+            else {
+                //here code for browser close logout
+            }
+
+        }
+        var prevKey = "";
+        $(document).keydown(function (e) {
+            if (e.key == "F5") {
+                window.onbeforeunload = logoff;
+            }
+            else if (e.key.toUpperCase() == "W" && prevKey == "CONTROL") {
+                window.onbeforeunload = logoff;
+            }
+            else if (e.key.toUpperCase() == "R" && prevKey == "CONTROL") {
+                window.onbeforeunload = logoff;
+            }
+            else if (e.key.toUpperCase() == "F4" && (prevKey == "ALT" || prevKey == "CONTROL")) {
+                window.onbeforeunload = logoff;
+            }
+            prevKey = e.key.toUpperCase();
+        });
+    </script>
+
+    <script>
+        $(document).ready(function () {
+            var idleInterval = setInterval("timerIncrement()", 60000);
+        });
+    </script>
+
+</body>
+
+</html>
