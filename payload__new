@@ -1,0 +1,217 @@
+payload :-
+
+
+__RequestVerificationToken
+RcBtfWmQU3MnYE9BQZhLIHZf_zCbLMJUxWH6_gV0I0CPWKdugGzQjFd19ziS8Dku8PNTm3Whk6zcMrMITYa4as_p3uSIzkuBpzgtvA-tNHy8xX0qMPSG6OOp1RT6Cu2nHZ-CxHJNHSgp-TCQ6AkUUQ2
+appointmentID
+010120270026
+
+
+'''
+
+extract payload from attched html
+
+
+  <div class="w3-row">
+                        <div class="w3-half" style="padding-right:10px">
+<form action="/Approver/Reject" method="post"><input name="__RequestVerificationToken" type="hidden" value="TlpvU2lFmxWYkiG8-I1YCR28GXEobpAuIpaL21_53qpneQp8jnQLYru6gP4_jPXg4s4PuLFAuu7on5UVeJUwZa8VWk1Xh_LB63uSdyYLFoCheXHPk7QpG03K2d6s6nlWCd3YupozEUFzbgw4K8RjQw2" />                                <label><font color="">Remarks if being rejected </font><font color="red"><span class="field-validation-valid" data-valmsg-for="CommByApprvr" data-valmsg-replace="true"></span></font></label>
+<input class="w3-border w3-input " data-val="true" data-val-length="Comments for Rejection should be between 10 and 100 chars" data-val-length-max="100" data-val-length-min="10" data-val-regex="Allowed Characters are alphabets, numbers, -.,?()_ only" data-val-regex-pattern="^[a-zA-Z]+[ a-zA-Z0-9-.,()]*$" data-val-required="*Required" id="CommByApprvr" name="CommByApprvr" placeholder="Remarks for Rejection" type="text" value="" /><input id="appointmentID" name="appointmentID" type="hidden" value="311220260418" />                                <input type="button" value="Reject" class="btn btn-danger w3-round-large w3-input" style="margin-top:10px; align-content:center" onclick="fnConfReject(this.form);" />
+</form>                        </div>
+                        <div class="w3-half" style="padding-left:10px">
+                            <br />
+<form action="/Approver/Approve" method="post"><input name="__RequestVerificationToken" type="hidden" value="xBE0kqau8lOb0pUhvTGsi3ofaCDalDivJnzgEzGVp-9y9Q2gT27UBIDXxdou45aivlvTMUYWfdY8kQ9EYoq4Kzy0AmlrWQ5eSu5hlUVuaJ2aMUYk0GwR5Yw0zTVh6CiVF-u84yQSk7LSDZEKhZeW-A2" /><input id="appointmentID" name="appointmentID" type="hidden" value="311220260418" />                                <input type="button" value="Approve" class="btn btn-success w3-round-large w3-input" style="margin-top:51px;" onclick="fnConfApprove(this.form);" />
+</form>                        </div>
+                    </div>
+                          <input type="button" value="Approve" class="btn btn-success w3-round-large w3-input" style="margin-top:51px;" onclick="fnConfApprove(this.form);" />
+
+
+'''
+
+
+haeders:
+
+
+Request URL
+https://gatepass.sbi/Approver/Approve
+Request method
+POST
+Status code
+302 Found
+Remote address
+10.189.38.60:443
+Referrer policy
+strict-origin-when-cross-origin
+access-control-expose-headers
+Server-Timing
+cache-control
+no-cache, no-store, must-revalidate
+content-length
+126
+content-type
+text/html; charset=utf-8
+date
+Thu, 31 Dec 2026 08:18:00 GMT
+expires
+-1
+location
+/Approver
+pragma
+no-cache
+server
+server-timing
+traceparent;desc="00-7df0901672e35c752569517f3eab3f14-068a556acf77ff2b-01"
+set-cookie
+__RequestVerificationToken=; expires=Wed, 30-Apr-2025 08:18:00 GMT; path=/; secure; HttpOnly
+set-cookie
+; path=/; secure; HttpOnly
+strict-transport-security
+max-age=480; includeSubDomains; preload
+x-aspnet-version
+x-aspnetmvc-version
+x-frame-options
+DENY
+:authority
+gatepass.sbi
+:method
+POST
+:path
+/Approver/Approve
+:scheme
+https
+accept
+text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+accept-encoding
+gzip, deflate, br, zstd
+accept-language
+en-US,en;q=0.9
+cache-control
+max-age=0
+content-length
+205
+content-type
+application/x-www-form-urlencoded
+cookie
+FedAuth=77u/PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48U2VjdXJpdHlDb250ZXh0VG9rZW4gcDE6SWQ9Il80OWNiYzkxYi04NDc4LTQyNjItYmZmMS1jYzBkYWUxZTg0ZDYtMkVGMkY2MTJBRTYxOEJENUNCNTgxMUYyMTg0QjhGMjMiIHhtbG5zOnAxPSJodHRwOi8vZG9jcy5vYXNpcy1vcGVuLm9yZy93c3MvMjAwNC8wMS9vYXNpcy0yMDA0MDEtd3NzLXdzc2VjdXJpdHktdXRpbGl0eS0xLjAueHNkIiB4bWxucz0iaHR0cDovL2RvY3Mub2FzaXMtb3Blbi5vcmcvd3Mtc3gvd3Mtc2VjdXJlY29udmVyc2F0aW9uLzIwMDUxMiI+PElkZW50aWZpZXI+dXJuOnV1aWQ6MWIzOGNmYzUtNzU1ZC00ZjY0LTk0MTctYWI1Y2FlMmU3MTE0PC9JZGVudGlmaWVyPjxDb29raWUgeG1sbnM9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwNi8wNS9zZWN1cml0eSI+QVFBQUFOQ01uZDhCRmRFUmpIb0F3RS9DbCtzQkFBQUE1dXBxdldoOGQwS0doQU1mdXN4ZzlnQUFBQUFDQUFBQUFBQVFaZ0FBQUFFQUFDQUFBQUFyc25vMWhZMTJ2czQ2OUk2ek1WN3JKMXgyL3A2bU9qMDBWSUdLdWdwTTZRQUFBQUFPZ0FBQUFBSUFBQ0FBQUFENnpWYkNoejliT1BUbHJMQ3JLK0dEUWVuVm1SMTNEQWNIRXRMSUNCS3o5aEFGQUFBaFlSWmcyWTUwVDh2ZkZYeVN2aDZZTFJkMFJYV2xxbFdrQkp1cjhiOFV5eHdzVGVYY0pSNEYxbkpUL2swOU4vYmhYM2dteWpJdDZrR1oyRGRvdXdIdWdaQ3FXc1Zoa0FUR1ViYndzakEvcktod2Via2N5dERjQ3cxbWtCRlRtQ2wyaytKMGFDT3lvLys5UW1HaTFleWdUcTZJNzlMNHlKbHVuNWkzRlYwWUlzc1Q3WVhqcEZqMzFNMUQyUTd1S29HdTJlRS9FcWVLMnh1TEVHVTd0WDdqZERTWk5VQlNTOUNSWldYRU90VkRlNm1ZK0thb3F5dytKenhtMVhUMVFOUkRIK1QwOWI5bmRHVVdDVE90TUpMREMvWERYb3BIZmdoWjliSEIxd1VnVCtEU3FjL2lRTVB2WWlpODZETHpqeHlDMDlOU0VJY2xOSWV4aEplUFdOM3A4TUVLM1JpckFpRVdpdGp4UGptUVdUakNOTEpaZ0xLbVpyQUhCY00xZzFJTUY1eDNyNTUyZG80MFVnWGkrZFBvZk82OERwTkQ1SWpCQjVCdHBsSjFUMXpta0xjQjZtSlF0dDBPMlAza3dma1BKaGNDR0RJUU9qS0kyd3d4RHJHM1A4UW5lM3QvVkR1QlMyY1RQWjIybTZLNjQwb1p4NkxtbVZiWE9rTTFhNC96WWFuazIzNUVqcGJMQUhDb2cyZU5ZZWhLRmNxRFZWQm5vTkxBVHRMR1FYSHpQSUZuT2xmRzd6SXVRL0tBdVhncEhJbjBJMHlkVHBJSUtUaGVIZkVRdXJnZURXVXJJY1hmNHF6YURTcWJLL3REUkNvN0srekZrcGN3YkV1YTFKbEwzakwxejVrdmQrOXI1UHI5RzN3eWNHalo2cjJ1d1dvcWszU2k3OElZQmtrVXE4OUVaRERXQTlzY05LZkphbHE1cFJ0aXNvWXdzWk80b3A4Uk5KYW1Ka2RlSzBTalBuVHRJODIrdUM3UG1pT1NJNCtMenpJa2hIL3RNR1NBT1Y2MFdDSnhpV0ZDbFdmdElZTHk5Wm5UYjdEdDk1YVJqTXpxcmhZeGF4S2l6aGdJZzJTelhnQzhhck9WdmNoY1l0M1VxSWFuTjNacml6QUVzUU02SFJoTnllWmk5bzJ4VXBG; FedAuth1=U05lcXFUTDdqNGhGc0w2YnhyajBwQ21ZWEZYTnFtQkdwZStkeFBnQmJNbDY1OFpobTg3OVEvTDRId1JZelBCZTFOUTJlZG5LcjFMUlJRQWJQNFIzRWtoRHJwT3ZtZjVvL1NocVc5NStlSGZGenk5Zjk5QWREQTEzR3kvR0EwZkNDTjlwb1laZ09KeExPRHkyUTE2bkcyc3M1TnNjTUhVS1dnenBDTEVVaUFGUmFxWTQ2S212QklVT1FjdUZiOFNzdzg4eEIwSG1zTG9EaEJMZjlrbW1qV0tSU3Bnci9vR2ZZL2s5aHNNV0VpOWpSd2N4TGlycVF3S2JuRUdrQnlKekQ5NkU5NFlHcm90NVNsbE5rQmkyZFRRVUcrOE1aaDNHYUJwV2VablkvNElxUi9sOFNheE5yYkZEcEc3UWNWUDIwUjJHckdJRFYzSUpXYUtsT1NxaTVNUS93Qk1WMXN5bndEYmxLT1dKaTN0QlRieXhsTFNqWmlDQVMyY2ZtSDRYNGYwYjlPcUJEbmJFSTZYMjBLVzc2bEt1TkRvQUJYdUhaNmVJNXNsdy9KNW9BcThwU05HYkppLzgrQUV2QW5zN3NqbVR0eE52cEh5S3E1ZjRMUmMwRnNNcHpqQjgxYTNRVDUzL0t6N1ZTbDl5cStrVlg4emg1eVByUDEwV1MzUE1sOXVhVFIvQVFWYVI3MzBrL2tnTUdod3cxcU1ndFBIWVdEejZJSCtNMVNnM2pXY3k4T0RMWmJQRWR5UmJJVDB1eDQza004ZllJY2dTV0xvUjNLd3lWZGhicGVxTDJ2REU3V2tYdmwyMFY3elpYV2NRUTZ0SmtOaW1EWEtocmxhRWh6d0MxRytreldBdjYyMjk1SmN0bGY2b2htdEhNMzJGNG1LWDZFNlB0RXVmS0o2SndnSXYvQzVOeEJIejJMWFJ1eElJejNlVU90dEhGRHpFSC9MS2U3WUQrWXAvd1JTaFJSSmg5dDlCVTdSYXBvMStLa3ZzbVJITTZBWC82aFRWRml4WllxTzNOeVVXQTJjUDFUelpiWHMvTEtNeWhSWDdzRUJ6aTF2OHZ1ejBybWlwUXdPZzhNaGxZY3JLczB4WFhJTmV1V09lRVkya0Fzdjk0VmVKeXM0NEpTTVBZQzZCQUFBQUFpVlhVZzNIbkdzaVJJRElKN3k3bCtIdi9qRmlBVVJTSWhhK3I4L05JNm1HMER5TmdaNWN2ZDNDYkEwT0Vhbi8rNnluWkRydVNlaklTQk56NktqbkJYUT09PC9Db29raWU+PC9TZWN1cml0eUNvbnRleHRUb2tlbj4=; ASP.NET_SessionId=jbjinzxdwlovsygkwwiyedb5; JavascriptCookie=-9b27-82088caba292; __RequestVerificationToken=eWsSYBomYOh8q26cqtx86c9spAtBPvOnPeK7pQIZXFd_30sj71BIq22xkCOJQFs9Q_S4HnOHObkAisFB_IuLxyhdYAOCN4CfmUE64IBhMrQ1
+origin
+https://gatepass.sbi
+priority
+u=0, i
+referer
+https://gatepass.sbi/Approver/GetAppointment/010120270026
+sec-ch-ua
+"Not-A.Brand";v="99", "Microsoft Edge";v="157", "Chromium";v="157"
+sec-ch-ua-mobile
+?0
+sec-ch-ua-platform
+"Windows"
+sec-fetch-dest
+document
+sec-fetch-mode
+navigate
+sec-fetch-site
+same-origin
+sec-fetch-user
+?1
+upgrade-insecure-requests
+1
+user-agent
+Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0
+
+
+
+complete this code 
+
+import requests
+from bs4 import BeautifulSoup
+from requests_negotiate_sspi import HttpNegotiateAuth
+from loguru import logger  
+import sys
+import sso_login
+import get_appointment_urls
+
+logger.remove()
+logger.add(sys.stderr, level="INFO", format="<green>{time:HH:mm:ss}</green> | <level>{level: <8}</level> | <cyan>{message}</cyan>")
+logger.add("gatepass_auth_detailed.log", rotation="1 MB", level="DEBUG")
+
+requests.packages.urllib3.disable_warnings(requests.packages.urllib3.exceptions.InsecureRequestWarning)
+
+
+
+def print_all_cookie(cookies):
+    cookie_dict = cookies.get_dict()
+    logger.info(f"Total cookies in session: {len(cookie_dict)}")
+    for name, value in cookie_dict.items():
+        logger.success(f"CRITICAL COOKIE -> {name}: {value[:15]}...")
+        if name in ["__RequestVerificationToken"]:
+            return value
+        else:
+            logger.debug(f"Other Cookie -> {name}: {value[:10]}...")
+
+    logger.exception(f"Fatal crash during login: {e}")
+
+
+
+
+def get__RequestVerificationToken_payload(response):
+    try:
+        soup = BeautifulSoup(response.text, "html.parser")
+
+        all_token_inputs = soup.find_all("input", attrs={"name": "__RequestVerificationToken"})
+
+        tokens = {}
+
+        if not all_token_inputs:
+            return None
+
+
+
+        for input_tag in all_token_inputs:
+
+           
+            token_value = input_tag.get("value")
+
+            
+
+    except requests.RequestException as e:
+            logger.error(f"Failed to get__RequestVerificationToken_payload from html : {e}")
+            return []
+
+
+
+
+def get_appointment_details(session,url):
+    appointment_url = "https://gatepass.sbi"+url
+    logger.info(f"starting get request for appointment_url: {appointment_url}")
+
+    try:
+        response = session.get(
+            appointment_url,
+            headers={"Referer": "https://gatepass.sbi/Approver/Index"},
+            verify=False,
+            timeout=20
+        )
+
+        response.raise_for_status()
+        print_all_cookie(session.cookies)
+
+        return get__RequestVerificationToken_payload(response)
+
+    except requests.RequestException as e:
+        logger.error(f"Failed to get appointment_url: {e}")
+        return []
+
+
+
+
+if __name__ == "__main__":
+    authenticated_session, appointment_urls = get_appointment_urls.get_appointment_urls(sso_login.sso_login())
+    for appointment_url in appointment_urls:
+
+        tokens = get_appointment_details(authenticated_session,appointment_url)
+        if tokens == None:
+            logger.error(f"no __RequestVerificationToken_payload found in html")
+
+
+
+
+
