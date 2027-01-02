@@ -1,0 +1,720 @@
+Demand ID
+Document
+Type
+When
+25-03-2026
+25-03-2026
+24-03-2026
+DM2025122465
+Solution Document
+Whom
+Rajesh Kumar Jha
+(4317688)
+Rajesh Kumar Jha
+(4317688)
+Abhimanyu Kumar
+(6086225)
+Abhimanyu Kumar
+(6086225)
+PM2026016309
+26-02-2026
+DETAILS
+Project ID
+STATUS
+AUDIT LOG
+Department
+IT-FOREIGN
+OFFICES
+IT-FOREIGN
+OFFICES
+IT-FOREIGN
+OFFICES
+IT-FOREIGN
+OFFICES
+APPROVED
+Remarks
+All approvals completed
+WBS & RAID approved
+by IT
+WBS & RAID created
+Solution Document
+submitted
+DM2025122465– Implementation of SCF 
+platform for foreign offices 
+ITFO-SCF 
+Solution Document 
+<<Author>> 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+Version History 
+Version 
+No 
+Date 
+Author 
+1.0 
+16-Jan-2026 
+Changes Made 
+SBI 
+Prepared By 
+Draft 
+Inspected/Reviewed 
+By 
+Approved By 
+Name Tejas Bhatia 
+Sagar Rane 
+Role 
+Abhishek Ram 
+Project Manager 
+Project Manager 
+Signatu
+re    
+Director PMO 
+Date 
+16-Jan-2026 
+16-Jan-2026 
+Stake Holder Review (SBI Project Officer) 
+19-Jan-2026 
+Abhimanyu Kumar 
+Rajesh Kumar Jha 
+Chief Manager(systems) 
+DGM(ITFO) 
+26/02/2026 
+26/02/2026 
+Change in Project 
+Functional
+API
+Database 
+Configuration
+1 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> CR Solution Document  
+ 
+2 
+ 
+ 
+Table of Contents 
+ 
+ 
+1 Overview ......................................................................................................... 4 
+2 Objective of the CR ......................................................................................... 4 
+3 Scope ............................................................................................................... 4 
+4 Out of Scope .................................................................................................... 4 
+5 Risks, if any ..................................................................................................... 4 
+6 Stakeholders .................................................................................................... 5 
+7 Solution ........................................................................................................... 5 
+7.1 AS-IS Process / Existing Process .......................................................... 5 
+7.2 To-Be Process / Proposed process / solution ........................................ 5 
+7.2.1 API Changes ......................................................................................... 9 
+7.2.2 New Functionality ............................................................................... 13 
+7.2.3 Reporting, MIS, and reconciliation framework ................................... 14 
+7.3 Business Rules .................................................................................... 14 
+7.4 Functional Process Flow ..................................................................... 14 
+8 Assumptions .................................................................................................. 18 
+9 Limitations .................................................................................................... 18 
+10 User Type or Capability Specifications .......................................................... 18 
+11 Maker/Checker Specifications ....................................................................... 18 
+12 Changes in Parameters ................................................................................... 18 
+13 Data Migration Applicability ......................................................................... 18 
+14 Archival policy for new tables/ Performance Testing required ....................... 18 
+15 Non-Functional Requirements ....................................................................... 19 
+16 Overall Solution Architecture and Deployment Model .................................. 19 
+17 Multi-entity Capability and Data Segregation Approach ................................ 22 
+18 Encryption Strategy and Algorithms .............................................................. 22 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> CR Solution Document  
+ 
+3 
+ 
+19 Integration Architecture with upstream and downstream systems .................. 22 
+20 Security Architecture ..................................................................................... 23 
+21 Dependencies ................................................................................................. 24 
+22 References ..................................................................................................... 24 
+23 Known Gaps / Impact in implementing the solution ...................................... 25 
+24 Annexures ...................................................................................................... 25 
+25 Implementation approach, dependencies and key assumptions ...................... 25 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+1 Overview 
+Name of the CR: CredAble Supply Chain Finance platform deployment  
+Demand Id: << Demand ID>> 
+Priority: << High/Medium/Low>> 
+About the Demand: Detailed description of the demand. If created for any other corporate / Govt 
+organization, the details of the organization to be included here. 
+2 Objective of the CR 
+3 Scope 
+This project will entail delivering 2 separate platforms: 
+1. For Accounts Payable (AP) (Buyer-led) Products such as Supply Chain Finance, 
+Dynamic Discounting. This platform also supports the ability to make non financed 
+payments on behalf of the Buyer 
+2. For Accounts Receivable (AR) (Seller-led) Products such as Receivable Purchase and its 
+multiple structures such as Advised/Unadvised Flows, With/Without Recourse, 
+With/Without Trade Credit Insurance. 
+These products will allow the Bank to service corporate clients ("Anchors") and their ecosystem 
+of Counterparties (Suppliers/Buyers). 
+Both the Platforms will also allow the Bank to create “Master Risk Purchase Agreement 
+Programs” which allow the Bank to: 
+1. Sell Invoices financed by SBI to Investors 
+2. Buy Invoices financed by Investors 
+4 Out of Scope 
+<< Out-of-scope items>>.  
+5 Risks, if any 
+4 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+6 Stakeholders 
+S. 
+No. 
+Stakeholders 
+Benefits / Influence / Impact 
+1   
+2   
+3   
+7 Solution 
+7.1  AS-IS Process / Existing Process 
+Not Applicable – SBI team to update this section based on any existing SCF platforms, if 
+available. 
+7.2  To-Be Process / Proposed process / solution 
+Credable will provide a platform for handling Accounts Payables and Accounts Receivables 
+Programs. As part of this, we will provide a front end/UI Portal for the following User 
+Personas: 
+1. Bank Admin: This will allow Bank admin to onboard entities (Buyers/Suppliers) for 
+programs; capture program details (program configs, rates, limits. account details); user 
+access management, transaction processing (upload counterparties and invoices, except 
+for handling of transactions, etc), reporting, etc 
+2. Buyer Screens: In AP, these will allow the Buyer to look at program performance, upload 
+suppliers/invoices, repay financed invoices to bank 
+3. Supplier Screens: In AP, these will allow supplier to request for Early Payments; In AR, 
+besides requesting early payment, Seller can also upload buyers/invoices and settle 
+financed invoices  
+5 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> CR Solution Document  
+ 
+6 
+ 
+ 
+Screenshots of the platform across user personas have been attached for reference: 
+ 
+AP Admin Platform screenshot: 
+ 
+ 
+AP Supplier Dashboard Screenshot: 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> CR Solution Document  
+ 
+7 
+ 
+ 
+ 
+AP Buyer Dashboard Screenshot: 
+ 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> CR Solution Document  
+ 
+8 
+ 
+ 
+AR Admin Platform Screenshot: 
+ 
+ 
+AR Supplier Dashboard Screenshot: 
+ 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> CR Solution Document  
+ 
+9 
+ 
+ 
+ 
+ 
+7.2.1 API Changes 
+ 
+CredAble’s Supply Chain Finance platform is built on a modern, API-first architecture 
+designed for agility and scale. By decoupling the frontend from the backend, we ensure a 
+seamless, responsive user experience that can evolve independently of core processing logic. 
+Under the hood, the system relies on an extensive microservices ecosystem, allowing us to 
+deploy updates, scale specific modules, and integrate with third-party ERPs with zero 
+downtime. This highly modular design means we can rapidly configure and customize 
+solutions to meet specific client needs without rewriting the core codebase 
+ 
+Please refer to the attached Zip for detailed specifications of the APIs: 
+ 
+SCF Internal 
+APIs.zip 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> CR Solution Document  
+ 
+10 
+ 
+7.2.1.1 Wireframes / proposed screens / API Sample Request and Response 
+             
+ 
+ 
+ 
+ 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> CR Solution Document  
+ 
+11 
+ 
+ 
+ 
+ 
+ 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> CR Solution Document  
+ 
+12 
+ 
+ 
+ 
+7.2.1.2 Integration points 
+ 
+ 
+ 
+Platform/System of Bank Rationale 
+Document Management 
+System 
+This will be required to store document details 
+captured by platforms for borrowers 
+SFG Integration For getting files from corporates / ERP Integration 
+Finastra TI+ Booking loans, tracking outstanding against financed 
+invoices, tracking Overdues: GTD/ITFO/FOs 
+Communication Hub To send SMS/Email communication as applicable to 
+Buyers, Suppliers, Bank Admins- GTD/FOs 
+SSO Integration SSO Integration for Bank Admin users -ITFO 
+Core Banking System For processing non financed invoice payments- ITFO 
+Limit Management System Checking Limits of Borrowers - ITFO 
+CRM / KYC System To onboard Borrowers / Fetch details- GTD/ITFO 
+ 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+7.2.1.3 API Specification Documents / Swagger Documents, if any 
+External 
+Integrations YAML.zip
+7.2.2 New Functionality 
+In the first phase of implementation, the standard platform will be deployed with a few 
+minor enhancements to capture additional fields. No new functionality/feature being 
+developed. 
+Any new functionality/feature developed in the future will be developed and deployed 
+after sign-off from bank 
+7.2.2.1 File format 
+Initial Formats shared with Bank for reference. 
+• Invoice File Format for AP and AR platforms. 
+AP Invoice file 
+template xlsx
+AR Invoice 
+template.xlsx
+• Counterparty/Vendor upload file format for AR and AP platforms. 
+AR Vendor 
+onboarding template.xlsx
+AP vendor upload 
+file format.xlsx
+7.2.2.2 Digital Signature and Encryption  
+Not Applicable.  
+7.2.2.3 File processing  
+13 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+The platform supports file processing through multiple formats such as xls, csv. These 
+files can be ingested through multiple channels such as SFTP, Direct Upload into system 
+etc. File processing is generally used for ingesting information such as counterparty data, 
+invoice data, FX rates, benchmark rates, holidays, settlement data, etc. 
+7.2.2.4 Handling of Exceptional scenarios 
+The platform provides Bank Admin/Buyer Supplier users with the ability to take action 
+on invoices in case of exceptional scenarios such as duplicacy checks, stale period checks 
+etc. This can be setup through maker checker flows 
+7.2.3 Reporting, MIS, and reconciliation framework 
+The platform functions as a robust integration layer between Corporate Clients and the 
+Core Banking System (TI+), ingesting data via flexible channels including SFTP, API, 
+and manual uploads to ensure seamless connectivity. To guarantee data integrity, the 
+system utilizes a sophisticated reconciliation engine that maps distinct identifiers across 
+environments—such as linking Corporate Supplier Codes with Tax IDs and Bank
+generated IDs—enabling precise matching of entities and transaction references. 
+Complementing this is a comprehensive, built-in MIS module that empowers Bank 
+Admins, Suppliers, and Buyers to generate on-demand analytics using granular filters and 
+date ranges, or to configure automated, scheduled reports delivered at pre-defined 
+frequencies. 
+7.3 Business Rules 
+Not Applicable 
+7.4 Functional Process Flow 
+The following diagram highlights a sample process flow for SCF transactions when it 
+comes to the entire transaction lifecycle. 
+14 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+15 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+16 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+17 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+8 Assumptions 
+List of key assumptions documented in subsequent sections 
+9 Limitations 
+Not Applicable. 
+10 User Type or Capability Specifications 
+Not Applicable. 
+11 Maker/Checker Specifications 
+Maker–Checker controls are applicable across both the Accounts Receivable (AR) and 
+Accounts Payable (AP) platforms. The approval framework is implemented at a module 
+level, with requests initiated by a Maker and independently reviewed by a Checker before 
+any change becomes effective. Maker Checker modules are enabled for critical 
+functionalities such as uploading buyers/counterparties/invoices, setting up 
+configurations/accounts/limits, etc 
+12 Changes in Parameters 
+Not Applicable. 
+13 Data Migration Applicability 
+New installation. Data migration is not applicable.  
+14 Archival policy for new tables/ Performance Testing required 
+Bank to confirm this point. 
+18 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+15 Non-Functional Requirements 
+Given below are the key non-functional requirements:  
+Peak Concurrency and Average 
+Concurrency 
+500 concurrent users with the base 
+configuration with high availability enabled 
+Total number of registered users 
+Availability expectations from 
+application 
+Application doesn't enforce any limit 
+99.95% average monthly availability 
+DR set up - RTO & RPO 
+expectations 
+RTO of 2 hours and RPO of 15 minutes. 
+High Availability requirements 
+99.95% average monthly availability 
+16 Overall Solution Architecture and Deployment Model 
+Deployment Model: 
+• Deployments are fully automated using CI/CD pipelines implemented with Jenkins 
+and/or Argo CD. 
+• Application components are packaged as Docker container images and deployed on 
+Kubernetes clusters. 
+• Separate environments are maintained for Development, SIT, UAT, Pre-Production, 
+Production (DC), and DR. 
+• Deployment strategies such as rolling upgrades are used to minimize downtime. 
+• Deployment approvals and change-management follow Bank-defined governance 
+processes. 
+• Rollback mechanisms are available to quickly revert to the last stable version in case 
+of deployment issues. 
+19 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+• Production deployments are planned during Bank-approved maintenance windows. 
+Solution Architecture: 
+The proposed platform hosting architecture is based on SBI’s Meghdoot private cloud 
+infrastructure and services available. 
+Based on the Bank’s requirement, the Internal User’s access to the platform can be enabled 
+through a non-DMZ (De Militarized Zone) private network for better security controls, and 
+the Internet User’s access through a DMZ network over public-facing load balancer 
+technologies. 
+In this platform hosting model, the Bank owns the infrastructure, data, and its security while 
+CredAble owns the application and its security. 
+Fig: Infrastructure diagram showing various infrastructure components 
+• The platform architecture follows 3 Tier architecture (Web (App Frontend), Application 
+(App Backend) & Database), and this can be hosted through Multi-Tier IaaS with Zero
+Trust Network available with SBI's Meghdoot cloud. 
+20 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+• All three tier specific components and services will be hosted in a non-demilitarized 
+zone with separate sub networks for App Frontend, App Backend and Database. 
+• Demilitarized zone (DMZ) will be created to host the public facing VMware AVI load 
+balancer (software defined) to enable access to the platform from outside the network. 
+The Global Server Load Balancing (GSLB) feature of VMware AVI load balancer can 
+be used to manage traffic across DC and DR hosted platforms, if required. 
+• Another sub network within the demilitarized zone will be created to host a public
+facing SFTP for enabling file-based data transfers from Corporate ERP systems. 
+Additionally, the API, ERP connector, and host to host integration and data transfer are 
+supported by the platform. 
+• The containerized (Docker 19 or later) platform micro services are orchestrated through 
+workload on vSphere Kubernetes Service (VKS) K8S Cluster. 
+• The Web and Application servers will run on Active/Active and Auto-scaling 
+configuration. 
+• Clustered Oracle database with CDB (Container Database) and PDB (Pluggable 
+Database) will be used for high availability and logical segregation of FO specific data. 
+A CDB is an overarching database that contains multiple independent PDBs, which are 
+like individual databases with their own schemas and data. This database architecture 
+allows for more efficient resource use, easier management, logical segregation of data 
+and greater portability. 
+• Bank provisioned monitoring & notification services (Monitoring as a Service) will be 
+used for monitoring the infrastructure and services 
+• The latest version of Photon OS will be used as the operating system. 
+• App Frontend service container image will have Nginx (1.26.x or later) as webserver 
+on IaaS. 
+• App Backend service container image will have Spring Boot (Embedded Tomcat 9.x or 
+10.x or later) on IaaS. 
+• In-Memory Caching (Gemfire) will be used as the cache service for managing user 
+sessions. 
+• Harbor private container registry available in K8S service can be used as the SCM for 
+managing the image artifacts available for deployments. 
+21 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+• For managing the API integrations, Bank provisioned API gateway (e.g., IBM API 
+Connect) will be used. 
+• Bank provisioned EDMS (Enterprise Document Management Service) can be used for 
+storing the documents uploaded and/or generated through the platform. However, in the 
+initial phase as a low effort implementation, a local/shared storage can be used for 
+document storage. 
+• Data encryption/decryption keys are hosted by the Bank managed KMS (Key 
+Management Service) or Vault. 
+• Bank-generated encryption/decryption keys supported by the platform. 
+• Far DR with active Application Frontend and Application Backend can be set up in the 
+DR datacenter for shorter RTO. Along with this, a replicated Standby (Read-Only) 
+clustered database can be set up. 
+17 Multi-entity Capability and Data Segregation Approach 
+Please refer the attached PDF which documents the Multi-entity Capability and Data 
+Segregation Approach of the Platform: 
+Multi-tenent 
+capability & data segregation approach.pdf
+18 Encryption Strategy and Algorithms 
+Please refer to the below attached Document for a detailed explanation of the Encryption 
+applicable for this platform: 
+Encryption Strategy 
+& Algorithms.pdf
+19 Integration Architecture with upstream and downstream systems 
+Integration architecture related documentation is attached for review: Interface Register: 
+22 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+Interface 
+Register.xlsx
+DFD: 
+20 Security Architecture 
+Information related to security has been documented within Section 16 of this document 
+Logically Segregated Data Hosting: In this proposed hosting architecture, all FOs and 
+Global App specific data will be hosted in a single zone and data logically segregated by 
+hosting it in individual PDBs in the same CDB. 
+23 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+In such a single zone hosted SCF platform, the platform will direct all data calls (Read and 
+Write) into the FO/Global App specific PDB in the same CDB based on the logged in user 
+and the FO selected. As few key microservices use individual database schemas, within 
+each PDB there will be multiple schemas specific to the microservices supporting the FO. 
+Fig: Single CDB with multiple PDBs in the DC 
+21 Dependencies 
+SBI Bank team to fill this up basis currently Implemented system at the bank end. 
+Key dependencies from CredAble have been updated in the subsequent sections 
+22 References 
+Not Applicable. 
+24 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+23 Known Gaps / Impact in implementing the solution 
+1. Current SCF transactions are not being booked in SCF module of TI+ but in documentary 
+Trade. From CredAble side we have provided field level details being sent out across 
+SCF products; This should allow the Wipro team to check and ensure that transactions 
+sent out from CredAble will get appropriately booked. Action: SBI to assist in daily 
+working sessions with Wipro from 27th Jan 
+2. Linked to point 1, API end points and authentication mechanism required by end Jan 
+with deployment by Wipro required by 5th Feb 
+3. Attributes used for LDAP integration with 2FA required from the Bank by eod 27th Jan 
+24 Annexures 
+A. Sample File Formats: Various file formats in compressed / zipped. 
+B. Integration Document: Specifications of the integrating system relevant to the proposed 
+solution. 
+(Refer the respective sections above for the details). 
+25 Implementation approach, dependencies and key assumptions 
+CredAble's Programme Management Office (PMO) team employs a robust and well
+defined governance process to oversee the delivery and outcomes of client-related 
+programmes, which often include multiple interconnected platforms and projects.  
+This framework, as illustrated in the diagram below, begins with identifying the project 
+management strategy, ensuring alignment with organizational goals, strategies, and 
+stakeholder engagement while considering phasing and portfolio considerations.  
+It then moves to establish a solid governance structure, including the setup of an 
+Executive Steering Committee, and Working Groups to facilitate coordination and support. 
+Change management is a critical component, grounded in delivering value to services and 
+operations, with adequate hiring of change agents to refine and reinforce phases throughout 
+25 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+the project lifecycle. The approach emphasizes agility and adaptability, embedding agile 
+methodologies to deliver Minimum Viable Products (MVPs) or Phased delivery 
+components through incremental releases, roadmaps, and adjustments, all while balancing 
+controlled changes against unallowed deviations. This ensures operational alignment by 
+integrating conventional and agile implementation methods, fostering a hybrid model that 
+will support the relevant Foreign Offices of SBI.   
+For the SBI programme specifically, this framework enables effective control and 
+monitoring, with established methods for communicating progress, managing key risks, 
+enabling swift decision-making, and minimizing escalations, ultimately driving 
+successful outcomes. 
+By being agile and adaptable, the process combines conventional and agile approaches to 
+maintain a balance between controlled and allowed changes, ensuring seamless operations 
+alignment with organizational modes. 
+In practice, this comprehensive framework allows CredAble to assess the impact and 
+realization of project outputs compared to desired outcomes, while continuously identifying 
+and refining project management strategies. It establishes governance by strengthening 
+coordination to support strategy execution and sets up change management to balance 
+between controlled and unallowed changes. For the SBI programme, this translates into a 
+streamlined process that not only monitors and controls multiple projects but also ensures 
+proactive risk management and efficient communication channels.  
+26 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+Governance related cadence and interactions  
+The proposed governance approach for the SBI programme emphasizes structured, 
+collaborative channels between CredAble and the SBI team, with weekly / alternate day 
+cadence calls serving as the primary mechanism for synchronized delivery and oversight. 
+These recurring sessions bring together corresponding teams from both sides—Programme 
+Management Office (PMO), Business, Product, and Tech, Risk & Compliance/InfoSec—in 
+a bilateral format.  
+During these calls, teams review progress against the agreed project plan, discuss key 
+risks and dependencies, highlight any emerging issues along with resolution options, and 
+provide updates on deliverables. This consistent rhythm ensures transparency and alignment 
+across multiple workstreams, enabling swift identification and mitigation of blockers while 
+keeping all stakeholders informed of the current status and upcoming milestones. 
+This weekly interaction fosters proactive collaboration and accountability, with 
+documentation playing a central role to maintain continuity and traceability. Key artifacts 
+such as meeting minutes, action logs, updated Project Plan and deployment checklists are 
+27 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+referenced and updated during the calls, ensuring decisions are well-recorded and followed 
+through.  
+The PMO team from CredAble will lead overall project delivery, tracking deliverables, 
+managing risks, and reporting status; the Business teams focus on scoping, stakeholder 
+management and providing timely updates; the Product teams ensure agile sprints are built 
+around confirmed scope, delivering relevant features that are tested and released; while 
+Tech, Risk & Compliance, and InfoSec teams address technical development, risk 
+monitoring, and security integration into the delivery plan.  
+By centering governance around these focused weekly reviews, the approach minimizes 
+escalations, accelerates decision-making, and strengthens partnership execution for 
+successful programme outcomes. 
+Key assumptions 
+• Relevant single points of contact from SBI Business, IT and other related teams will 
+be available to the CredAble team for related workshops/ sessions and or meetings  
+• Business Scope across the project and subsequent phases will be approved by the 
+relevant SBI stakeholders; any out of scope or additional features to be developed by 
+28 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+CredAble team will be  documented and relevant solutioning would be carried out 
+jointly  
+• Change management process will be duly carried out and executed jointly (not 
+limited to defining the scope of the change required, operational and commercial 
+implications, delivery timelines and impact across relevant teams and external 
+customers/ stakeholders, release management, testing, production deployment and 
+relevant documentation) 
+• Any details related to additional third party integrations or integrations specific to 
+SBI will be shared in advance to CredAble 
+• Arrangements for resources from CredAble to be deployed within SBI premises 
+will be made in a timely manner (not limited to relevant gate passes, hardware, 
+software, infrastructure, accesses to SBI related systems etc)  
+• Relevant key senior management personnel from SBI would be made available to 
+resolve any issues or make relevant decisions pertaining to open issues which could 
+be impacting the key project metrics (not limited to scope, delivery timelines, 
+dependencies, documentation approval etc) 
+• The platform will be hosted exclusively on SBI’s Meghdoot private cloud 
+infrastructure. 
+• CredAble will share infrastructure related details to the SBI team. These need to be 
+provisioned accordingly. Incase of any setup related challenges, CredAble team will 
+be happy to assist.  
+• Bank-provisioned services such as KMS, WAF, CDN, API Gateway, IAM/SSO, and 
+monitoring tools will be available. 
+• A single logical instance of the platform will serve multiple Foreign Offices with 
+logical data segregation. 
+• Connectivity between the platform and external systems (e.g., Finastra TI, ERP 
+systems) will be enabled through secure API-based integrations. 
+• Database licenses (Oracle 19c) and infrastructure capacity will be provisioned by the 
+Bank. 
+Key dependencies:  
+• Availability and stability of SBI Meghdoot private cloud services 
+• Bank-managed IAM/SSO for user authentication and authorization 
+29 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
+<<Application Name>> 
+CR Solution Document  
+• Bank-provisioned Oracle 19c clustered database 
+• Network connectivity between DC and DR sites 
+• Availability of DMS for document storage 
+• External system readiness, including: 
+o Finastra Trade Innovation (TI) services 
+o Bank ESB and API Gateway 
+o Corporate ERP systems for integrations 
+o Timely provisioning of environments (DEV, SIT, UAT, Pre-Prod, PROD) 
+30 
+EPM - Approved
+Wed Mar 25 18:09:50 IST 2026
